@@ -1,10 +1,17 @@
+-- use the players head, not their feet.
+function towny.get_player_pos(player)
+	local minetest_pos = player:get_pos()
+	local pos = minetest_pos:copy()
+        pos.y = pos.y + 1.5
+        return pos
+end
+
 -- town class constructor
 function towny.town.new(player, town_name)
 	
 	local minetest_player_pos = player:get_pos()
-	local towny_player_pos = minetest_player_pos:copy() 
-	towny_player_pos.y = towny_player_pos.y + 2
-	local res = towny.get_resident_by_name(player:get_player_name())
+	local towny_player_pos = towny.get_player_pos(player)
+	local res = towny.residents[player:get_player_name()]
 
 	--[[
 	local is_towny_admin = minetest.check_player_privs(player_name, { towny_admin = true })
@@ -30,12 +37,10 @@ function towny.town.new(player, town_name)
 	local town = {}
 	setmetatable(town, towny.town)
 
-	towny.town_count = towny.town_count + 1
-	towny.town_array[towny.town_count] = town
+	local town_array = towny.town_array
+	town_array[#town_array + 1] = town
+	town.index = #town_array
 	
-	towny.town_id_count = towny.town_id_count + 1
-	town.id = towny.town_id_count
-
 	local block = towny.block.new(towny_player_pos, town)
 	block.is_town_center = true
 	
@@ -43,10 +48,8 @@ function towny.town.new(player, town_name)
 	town.pos = minetest_player_pos:copy()
 	town.name = town_name
 
-	town.member_count = town.member_count + 1
-	town.member_array[town.member_count] = res
+	town.members[res.name] = res
 	
-	res.town_id = town.id
 	res.town = town
 	res.is_mayor = true
 	
@@ -66,38 +69,8 @@ function towny.town.new(player, town_name)
 	return town
 end
 
-function towny.get_town_by_id(town_id)
-
-	local i
-	for i = 1, towny.town_count do
-		if towny.town_array[i].id == town_id then
-			return towny.town_array[i]
-		end
-	end
-
-	return nil
-end
-
-function towny.get_resident_by_name(player_name)
-	for i, resident in ipairs(towny.resident_array) do
-		if resident.name == player_name then
-			return resident
-		end
-	end
-
-	return nil
-end
-
--- use the players head, not their feet.
-function towny.get_player_pos(player)
-	local pos = player:get_pos()
-        pos.y = pos.y + 2
-        return pos
-end
-
-
 function towny.visualize_town(res)
-	for i = 1, res.town.block_count do
+	for i = 1, #res.town.block_array do
 		towny.visualize_block(res.town.block_array[i], res.name)
 	end
 end
@@ -802,8 +775,3 @@ minetest.register_on_joinplayer(function (player)
 end)
 ]]--
 
-minetest.register_on_joinplayer(function(player)
-	if not towny.get_resident_by_name(player:get_player_name()) then
-		towny.resident.new(player)
-	end
-end)

@@ -1,4 +1,4 @@
-local modareas = minetest.get_modpath("areas") ~= nil
+--local modareas = minetest.get_modpath("areas") ~= nil
 
 --local main_is_protected = minetest.is_protected
 
@@ -8,27 +8,18 @@ function towny.block.new(pos, town)
 	local block = {}
 	setmetatable(block, towny.block)
 
-	town.block_count = town.block_count + 1
-	town.block_array[town.block_count] = block
-
-	town.block_id_count = town.block_id_count + 1
-	block.id = town.block_id_count
-
+	local block_array = town.block_array
+	block_array[#block_array + 1] = block
+	block.index = #block_array
+	
 	block.blockpos = vector.new(math.floor(pos.x / 16),
 		math.floor(pos.y / 16),
 		math.floor(pos.z / 16))
 	block.pos_min = vector.new(block.blockpos.x * 16,
 		block.blockpos.y * 16,
 		block.blockpos.z * 16)
-	block.pos_max = vector.add(block.pos_min, 15)
 	
-	block.town_id = town.id
 	block.town = town
-
-	block.perm_build = towny.NO_PERMS
-	block.perm_destroy = towny.NO_PERMS
-	block.perm_switch = towny.NO_PERMS
-	block.perm_itemuse = towny.NO_PERMS
 
 	return block
 end
@@ -36,32 +27,22 @@ end
 -- block class constructor for when storage is loaded
 function towny.block.new_from_data(data)
 
-	local block = {}
-	setmetatable(block, towny.block)
+	setmetatable(data, towny.block)
 	
-	block.id = data.id
-	block.name = data.name
-	block.town_id = data.town_id
-	--block.is_plotted = data.is_plotted
-	--block.plot_id = data.plot_id
-	block.is_town_center = data.is_town_center
-	block.blockpos = towny.convert_to_vector(data.blockpos)
-	block.pos_min = towny.convert_to_vector(data.pos_min)
-	block.pos_max = towny.convert_to_vector(data.pos_max)
-	block.perm_build = data.perm_build
-	block.perm_destroy = data.perm_destroy
-	block.perm_switch = data.perm_switch
-	block.perm_itemuse = data.perm_itemuse
+	data.town = towny.town_array[data.town_index]
+	data.town_index = nil
+	data.blockpos = vector.new(data.blockpos.x, data.blockpos.y, data.blockpos.z)
+	data.pos_min = vector.new(data.pos_min.x, data.pos_min.y, data.pos_min.z)
+	data.town.block_array[data.index] = data
 
-	return block
+	return data
 end
 
 -- block class destructor
 function towny.block:delete()
 
-	towny.array_remove(self.town.block_array, self.town.block_count, self.id)
-	self.town.block_count = self.town.block_count - 1
-	towny.storage:set_string("block " .. self.town_id .. " " .. self.id, "")
+	towny.array_remove(self.town.block_array, self.index)
+	--towny.storage:set_string("block " .. self.town_id .. " " .. self.id, "")
 	self = nil
 end
 
@@ -85,7 +66,7 @@ function towny.visualize_block(block, player_name)
 		})
 		minetest.add_particle({
 			pos = vector.add(
-				vector.new(block.pos_max.x, block.pos_min.y, block.pos_min.z),
+				vector.new(block.pos_min.x + 15, block.pos_min.y, block.pos_min.z),
 				vector.new(0, i, 0)
 			),
 			expirationtime = 10,
@@ -95,7 +76,7 @@ function towny.visualize_block(block, player_name)
 		})
 		minetest.add_particle({
 			pos = vector.add(
-				vector.new(block.pos_max.x, block.pos_min.y, block.pos_max.z),
+				vector.new(block.pos_min.x + 15, block.pos_min.y, block.pos_min.z + 15),
 				vector.new(0, i, 0)
 			),
 			expirationtime = 10,
@@ -105,7 +86,7 @@ function towny.visualize_block(block, player_name)
 		})
 		minetest.add_particle({
 			pos = vector.add(
-				vector.new(block.pos_min.x, block.pos_min.y, block.pos_max.z),
+				vector.new(block.pos_min.x, block.pos_min.y, block.pos_min.z + 15),
 				vector.new(0, i, 0)
 			),
 			expirationtime = 10,
@@ -122,17 +103,18 @@ function towny.get_block_by_pos(pos)
 	local block
 	local town
 	
-	for i = 1, towny.town_count do
+	for i = 1, #towny.town_array do
 		town = towny.town_array[i]
 
-		for j = 1, town.block_count do
+		for j = 1, #town.block_array do
 			block = town.block_array[j]
-			if pos.x > block.pos_min.x and 
-				pos.x < block.pos_max.x and
-				pos.y > block.pos_min.y and 
-				pos.y < block.pos_max.y and
-				pos.z > block.pos_min.z and 
-				pos.z < block.pos_max.z then
+			-- `- 0.5` and `+ 15.5` because we're checking the edge of the node
+			if pos.x > block.pos_min.x - 0.5 and 
+				pos.x < block.pos_min.x + 15.5 and
+				pos.y > block.pos_min.y - 0.5 and 
+				pos.y < block.pos_min.y + 15.5 and
+				pos.z > block.pos_min.z - 0.5 and 
+				pos.z < block.pos_min.z + 15.5 then
 
 				return block
 			end
@@ -142,6 +124,7 @@ function towny.get_block_by_pos(pos)
 	return nil
 end
 
+--[[
 -- Find any conflicts with protection mods
 -- Do not allow placement of towns in any areas-protected regions, no matter if the user has
 -- build permission there or not.
@@ -167,7 +150,6 @@ function towny.is_protected(pos, player_name)
 	return false
 end
 
---[[
 -- Test to see if there's already a protected node in a region
 function towny.regions.already_protected(p1, p2, name)
 	local found = false

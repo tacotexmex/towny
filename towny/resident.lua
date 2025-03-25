@@ -5,12 +5,17 @@ function towny.resident.new(player)
 	setmetatable(resident, towny.resident)
 	towny.resident.__index = towny.resident
 
-	towny.resident_count = towny.resident_count + 1
-	resident.index = towny.resident_count
-	towny.resident_array[resident.index] = resident
-
 	resident.name = player:get_player_name()
 	resident.nickname = resident.name -- can be changed later by player
+
+	towny.residents[resident.name] = resident
 	
 	return resident
 end
+
+minetest.register_on_joinplayer(function(player)
+	if not towny.residents[player:get_player_name()] then
+		towny.resident.new(player)
+	end
+end)
+

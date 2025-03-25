@@ -99,12 +99,12 @@ local function create_town_info_str(town)
 	local mayors_str = ""
 	local members_str = ""
 
-	for i = 1, town.member_count do
+	for _, res in pairs(town.members) do
 		
-		members_str = members_str .. town.member_array[i].nickname .. " "
+		members_str = members_str .. res.nickname .. " "
 
-		if town.member_array[i].is_mayor then
-			mayors_str = mayors_str .. town.member_array[i].nickname .. " "
+		if res.is_mayor then
+			mayors_str = mayors_str .. res.nickname .. " "
 		end
 	end
 	
@@ -112,7 +112,7 @@ local function create_town_info_str(town)
 	str = str .. mayors_str
 	str = str .. "]\nLocation: " .. town.pos:to_string() .. "\nMembers: ["
 	str = str .. members_str
-	str = str .. "]\nOwned blocks: " .. town.block_count
+	str = str .. "]\nOwned blocks: " .. #town.block_array
 
 	return str
 end
@@ -269,7 +269,7 @@ function (player_name, params)
 	local player_pos = towny.get_player_pos(player)
 	
 	local paramc, paramv = get_paramc_and_paramv(params)
-	local resident = towny.get_resident_by_name(player_name)
+	local resident = towny.residents[player_name]
 
 	if paramv[1]:len() == 0 then 
 		if not resident.town then
