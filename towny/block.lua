@@ -21,6 +21,11 @@ function towny.block.new(pos, town)
 	
 	block.town = town
 
+	-- 5 groups
+	for i = 1, 5 do
+		block.perm_array[i] = towny.default_perm_array[i]
+	end
+
 	return block
 end
 
@@ -124,32 +129,65 @@ function towny.get_block_by_pos(pos)
 	return nil
 end
 
---[[
--- Find any conflicts with protection mods
--- Do not allow placement of towns in any areas-protected regions, no matter if the user has
--- build permission there or not.
-function towny.is_protected(pos, player_name)
-	--if not protprev then return false end
+local function has_flag(access, flag)
+	return bit.band(access, flag) == flag
+end
+
+-- WIP: i'm trying to implement plot groups and permissions
+minetest.register_on_mods_loaded(function()
+	for nodename, nodedef in pairs(minetest.registered_nodes) do
+		local old_on_place = nodedef.on_place
+		local old_can_dig = nodedef.can_dig
+		minetest.override_item(nodename, {
+			on_place = 
+function(itemstack, placer, pointed_thing)
 	
+	local pos = minetest.get_pointed_thing_position(pointed_thing)
 	local block = towny.get_block_by_pos(pos)
+	if block then
+		local forbidden = true
 
-	if block then return true end
+		if has_flag(block.perm_array[towny.GROUP_RESIDENT], towny.PERM_PLACE) then
+			if block.town.members[placer:get_player_name()] then
+				forbidden = false
+			end
+		end
+		-- TODO: more groups
 
-	if modareas then
-		if #areas:getAreasIntersectingArea(
-			table.copy(block.pos_min), table.copy(block.pos_max)) > 0 then
-			
-			return true
+		if forbidden then
+			return nil
 		end
 	end
 
-	if minetest.is_protected(pos, player_name) then return false end
-
-
-	-- Clear of any other protections
-	return false
+	return old_on_place(itemstack, placer, pointed_thing)
 end
 
+		})
+		--[[ TODO: implement groups for PERM_DIG
+		if old_can_dig then
+			minetest.override_item(nodename, {
+				can_dig = function(pos, player)
+					if towny.get_block_by_pos(pos) then
+						return false
+					end
+					return old_can_dig(pos, player)
+				end
+			})
+		else
+			minetest.override_item(nodename, {
+				can_dig = function(pos, player)
+					if towny.get_block_by_pos(pos) then
+						return false
+					end
+					return true
+				end
+			})
+		end
+		]]--
+	end
+end)
+
+--[[
 -- Test to see if there's already a protected node in a region
 function towny.regions.already_protected(p1, p2, name)
 	local found = false

@@ -4,6 +4,7 @@
 -- TODO: Economy
 -- TODO: Refactor towns, settings, and mapsblocks
 -- TODO: plots
+-- TODO: fix bug with multiple towns sharing blocks and residents
 
 -- `towny` namespace
 towny = {
@@ -26,6 +27,20 @@ towny = {
 		'towny_autosave_interval')) or 900,
 	setting_economy = false,
 
+	-- groups are who can do things in a towny block,
+	-- perms are what they can do
+	--GROUP_FRIEND = 1, TODO: friends
+	GROUP_RESIDENT = 2,
+	-- TODO: nations
+	--GROUP_NATION = 3,
+	--GROUP_ALLY = 4,
+	GROUP_OUTSIDER = 5,
+
+	PERM_PLACE = 1, -- place nodes
+	PERM_DIG = 2, -- remove nodes
+	--PERM_SWITCH = 4, -- open doors, flip switches, use chests
+	--PERM_ITEMUSE = 8, -- place boats, minecarts, use tools
+	
 	-- (claimed by a town) mapblock class, always owned by a town.
 	block = {
 		index = 0, -- index in town's `block_array`
@@ -34,6 +49,7 @@ towny = {
 		is_town_center = false,
 		blockpos = {}, -- vector, block position
 		pos_min = {}, -- vector, min pos
+		perm_array = {}, -- int, stores perms for each group
 	},
 
 	-- TODO: plots
@@ -50,8 +66,7 @@ towny = {
 
 	-- resident class, can be townless
 	resident = {
-		-- TODO: implement friends
-		--friend_array = {}, -- resident table
+		friends = {}, -- key = resident name, value = resident
 		nickname = "", -- changeable name
 		name = "", -- minetest name ex. 'singleplayer'
 		town = nil, -- town, resident town
@@ -161,6 +176,14 @@ towny = {
 	--		['build']      = "plot_build",
 	--	},
 	--},
+}
+
+towny.default_perm_array = {
+	--[towny.GROUP_FRIEND] = towny.PERM_PLACE + towny.PERM_DIG,
+	[towny.GROUP_RESIDENT] = towny.PERM_PLACE + towny.PERM_DIG,
+	--[towny.GROUP_NATION] = 0,
+	--[towny.GROUP_ALLY] = 0,
+	[towny.GROUP_OUTSIDER] = 0,
 }
 
 towny.block.__index = towny.block
