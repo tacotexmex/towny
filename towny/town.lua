@@ -35,6 +35,8 @@ function towny.town.new(player, town_name)
 	-- -0.5 to align to mapblock boundary
         
 	local town = {}
+	town.block_array = {}
+	town.members = {}
 	setmetatable(town, towny.town)
 
 	local town_array = towny.town_array

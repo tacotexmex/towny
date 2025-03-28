@@ -2,6 +2,7 @@
 function towny.resident.new(player)
 
 	local resident = {}
+	resident.friends = {}
 	setmetatable(resident, towny.resident)
 	towny.resident.__index = towny.resident
 

@@ -6,6 +6,7 @@
 function towny.block.new(pos, town)
 	
 	local block = {}
+	block.perm_array = {}
 	setmetatable(block, towny.block)
 
 	local block_array = town.block_array

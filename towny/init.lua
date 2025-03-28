@@ -4,7 +4,6 @@
 -- TODO: Economy
 -- TODO: Refactor towns, settings, and mapsblocks
 -- TODO: plots
--- TODO: fix bug with multiple towns sharing blocks and residents
 
 -- `towny` namespace
 towny = {
