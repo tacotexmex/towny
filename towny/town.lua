@@ -69,6 +69,22 @@ function towny.town.new(player, town_name)
 	return town
 end
 
+-- town class constructor for when storage is loaded
+function towny.town.new_from_data(data)
+
+	setmetatable(data, towny.town)
+
+	local pos = data.pos
+	data.pos = vector.new(pos.x, pos.y, pos.z)
+	towny.town_array[data.index] = data
+
+	-- get loaded later
+	data.block_array = {}
+	data.members = {}
+
+	return data
+end
+
 function towny.visualize_town(res)
 	for i = 1, #res.town.block_array do
 		towny.visualize_block(res.town.block_array[i], res.name)

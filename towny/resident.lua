@@ -13,6 +13,22 @@ function towny.resident.new(player)
 	return resident
 end
 
+-- resident class constructor for when storage is loaded
+function towny.resident.new_from_data(data)
+
+	setmetatable(data, towny.resident)
+
+	towny.residents[data.name] = data
+	if data.town_index then
+		local town = towny.town_array[data.town_index]
+		data.town = town
+		data.town_index = nil
+		town.members[data.name] = data
+	end
+
+	return data
+end
+
 minetest.register_on_joinplayer(function(player)
 	if not towny.residents[player:get_player_name()] then
 		towny.resident.new(player)

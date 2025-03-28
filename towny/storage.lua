@@ -46,7 +46,6 @@ function towny.storage_save()
 	end
 end
 
--- TODO: make town and resident `new_from_data` functions
 -- called just after initialization
 function towny.storage_load()
 	local i
@@ -63,14 +62,7 @@ function towny.storage_load()
 
 		if table_type == "town" then
 			
-			town = minetest.deserialize(value)
-
-			local pos = town.pos
-			town.pos = vector.new(pos.x, pos.y, pos.z)
-			towny.town_array[town.index] = town
-
-			town.block_array = {}
-			town.members = {}
+			town = towny.town.new_from_data(minetest.deserialize(value))
 		end
 	end
 
@@ -80,24 +72,14 @@ function towny.storage_load()
 
 		-- residents
 		if table_type == "res" then
+			res = towny.resident.new_from_data(minetest.deserialize(value))
 
-			res = minetest.deserialize(value)
-			towny.residents[res.name] = res
-			
-			if res.town_index then
-
-				town = towny.town_array[res.town_index]
-				res.town = town
-				town.members[res.name] = res
-				res.town_index = nil
-			end
 		end
 
 		-- blocks
 		if table_type == "block" then
 
 			block = towny.block.new_from_data(minetest.deserialize(value))
-			--block = minetest.deserialize(value)
 		end
 	end
 
