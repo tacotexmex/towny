@@ -35,7 +35,6 @@ function towny.town.new(player, town_name)
 	-- -0.5 to align to mapblock boundary
         
 	local town = {}
-	town.block_array = {}
 	town.members = {}
 	setmetatable(town, towny.town)
 
@@ -78,18 +77,16 @@ function towny.town.new_from_data(data)
 
 	local pos = data.pos
 	data.pos = vector.new(pos.x, pos.y, pos.z)
-	towny.town_array[data.index] = data
-
-	-- get loaded later
-	data.block_array = {}
-	data.members = {}
+	for i = 1, #data do
+		towny.block.new_from_data(data[i])
+	end
 
 	return data
 end
 
 function towny.visualize_town(res)
-	for i = 1, #res.town.block_array do
-		towny.visualize_block(res.town.block_array[i], res.name)
+	for i = 1, #res.town do
+		towny.visualize_block(res.town[i], res.name)
 	end
 end
 

@@ -42,21 +42,21 @@ towny = {
 	
 	-- (claimed by a town) mapblock class, always owned by a town.
 	block = {
+		-- [1] [2] [3]... perm array, stores perms for each group
 		index = 0, -- index in town's `block_array`
 		name = "",
 		town = nil, -- town, pointer to owner town
 		is_town_center = false,
 		blockpos = {}, -- vector, block position
 		pos_min = {}, -- vector, min pos
-		perm_array = {}, -- int, stores perms for each group
 	},
 
 	-- TODO: plots
 	
 	-- Town class, can be nationless
 	town = {
+		-- [1] [2] [3]... block array, towns keep track of blocks
 		index = 0, -- index in `towny.town_array`
-		block_array = {}, -- block table, towns keep track of blocks
 		--center_block = nil, -- block, town center block
 		name = "",
 		members = {}, -- resident table, key = name

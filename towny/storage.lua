@@ -1,100 +1,40 @@
+local RESIDENT_DATA = 1
+local TOWN_DATA = 2
+
 function towny.storage_save()
-	
-	local i, j
-	local table_str
-	-- pointers
-	local res
-	local block
-	local town
-
-	for _, res in pairs(towny.residents) do
-
-		if res.town then res.town_index = res.town.index end -- keep track of town
-		-- no duplicate data or clones of classes
-		local res_town = res.town
-		res.town = nil
-		table_str = minetest.serialize(res)
-		towny.storage:set_string("res " .. tostring(res.name), table_str)
-		res.town = res_town
-		res.town_index = nil
-	end
-	for i = 1, #towny.town_array do
-
-		town = towny.town_array[i]
-
-		for j = 1, #town.block_array do
-
-			block = town.block_array[j]
-			local block_town = block.town
-			block.town = nil
-			block.town_index = town.index
-			table_str = minetest.serialize(block)
-			towny.storage:set_string("block " .. tostring(town.index) .. " " .. block.index,
-				table_str)
-			block.town = block_town
-			block.town_index = nil
-		end
-	
-		local town_block_array = town.block_array
-		town.block_array = nil
-		local town_members = town.members
-		town.members = nil
-		table_str = minetest.serialize(town)
-		towny.storage:set_string("town " .. tostring(town.index), table_str)
-		town.block_array = town_block_array
-		town.members = town_members
-	end
+	local data = {towny.residents, towny.town_array}
+	local data_str = minetest.serialize(data)
+	towny.storage:set_string("data", data_str)
 end
 
 -- called just after initialization
 function towny.storage_load()
-	local i
-	local storage_table_fields = towny.storage:to_table().fields
-	local res
-	local block
-	local town
-	local table_type
-
-	-- load towns first
-	for key, value in pairs(storage_table_fields) do
-
-		table_type = key:match("^[%a]+")
-
-		if table_type == "town" then
-			
-			town = towny.town.new_from_data(minetest.deserialize(value))
+	local serialized_data = towny.storage:to_table().fields.data
+	if serialized_data then
+		local data = minetest.deserialize(serialized_data)
+		local residents = data[RESIDENT_DATA]
+		local town_array = data[TOWN_DATA]
+		
+		if residents then
+			towny.residents = residents
+			for _, res in pairs(residents) do
+				towny.resident.new_from_data(res)
+			end
+		end
+		if town_array then
+			towny.town_array = town_array
+			for i = 1, #town_array do
+				towny.town.new_from_data(town_array[i])
+			end
 		end
 	end
-
-	for key, value in pairs(storage_table_fields) do
-
-		table_type = key:match("^[%a]+")
-
-		-- residents
-		if table_type == "res" then
-			res = towny.resident.new_from_data(minetest.deserialize(value))
-
-		end
-
-		-- blocks
-		if table_type == "block" then
-
-			block = towny.block.new_from_data(minetest.deserialize(value))
-		end
-	end
-
 end
 
 -- delete all data
 function towny.delete_all_data()
 
 	-- storage
-	local storage_table_fields = towny.storage:to_table().fields
-	local table_type
-	
-	for key, value in pairs(storage_table_fields) do
-		towny.storage:set_string(key, "")
-	end
+	towny.storage:set_string("data", "")
 
 	-- memory
 	local i

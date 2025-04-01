@@ -6,12 +6,10 @@
 function towny.block.new(pos, town)
 	
 	local block = {}
-	block.perm_array = {}
 	setmetatable(block, towny.block)
 
-	local block_array = town.block_array
-	block_array[#block_array + 1] = block
-	block.index = #block_array
+	town[#town + 1] = block
+	block.index = #town
 	
 	block.blockpos = vector.new(math.floor(pos.x / 16),
 		math.floor(pos.y / 16),
@@ -24,7 +22,7 @@ function towny.block.new(pos, town)
 
 	-- 5 groups
 	for i = 1, 5 do
-		block.perm_array[i] = towny.default_perm_array[i]
+		block[i] = towny.default_perm_array[i]
 	end
 
 	return block
@@ -35,11 +33,8 @@ function towny.block.new_from_data(data)
 
 	setmetatable(data, towny.block)
 	
-	data.town = towny.town_array[data.town_index]
-	data.town_index = nil
 	data.blockpos = vector.new(data.blockpos.x, data.blockpos.y, data.blockpos.z)
 	data.pos_min = vector.new(data.pos_min.x, data.pos_min.y, data.pos_min.z)
-	data.town.block_array[data.index] = data
 
 	return data
 end
@@ -47,7 +42,7 @@ end
 -- block class destructor
 function towny.block:delete()
 
-	towny.array_remove(self.town.block_array, self.index)
+	towny.array_remove(self.town, self.index)
 	--towny.storage:set_string("block " .. self.town_id .. " " .. self.id, "")
 	self = nil
 end
@@ -112,8 +107,8 @@ function towny.get_block_by_pos(pos)
 	for i = 1, #towny.town_array do
 		town = towny.town_array[i]
 
-		for j = 1, #town.block_array do
-			block = town.block_array[j]
+		for j = 1, #town do
+			block = town[j]
 			-- `- 0.5` and `+ 15.5` because we're checking the edge of the node
 			if pos.x > block.pos_min.x - 0.5 and 
 				pos.x < block.pos_min.x + 15.5 and
@@ -148,7 +143,7 @@ function(itemstack, placer, pointed_thing)
 	if block then
 		local forbidden = true
 
-		if has_flag(block.perm_array[towny.GROUP_RESIDENT], towny.PERM_PLACE) then
+		if has_flag(block[towny.GROUP_RESIDENT], towny.PERM_PLACE) then
 			if block.town.members[placer:get_player_name()] then
 				forbidden = false
 			end

@@ -112,7 +112,7 @@ local function create_town_info_str(town)
 	str = str .. mayors_str
 	str = str .. "]\nLocation: " .. town.pos:to_string() .. "\nMembers: ["
 	str = str .. members_str
-	str = str .. "]\nOwned blocks: " .. #town.block_array
+	str = str .. "]\nOwned blocks: " .. #town
 
 	return str
 end
