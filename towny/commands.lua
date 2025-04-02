@@ -262,16 +262,16 @@ minetest.register_chatcommand("town", {
 function (player_name, params)
 
 	local player = minetest.get_player_by_name(player_name)
-	if not player then 
+	if not player then
 		return false, "Can't run command on behalf of offline player."
 	end
-	
+
 	local player_pos = towny.get_player_pos(player)
-	
+
 	local paramc, paramv = get_paramc_and_paramv(params)
 	local resident = towny.residents[player_name]
 
-	if paramv[1]:len() == 0 then 
+	if paramv[1]:len() == 0 then
 		if not resident.town then
 			return false, "You are not currently in a town."
 		end
@@ -339,6 +339,11 @@ function (player_name, params)
 				return false, "You're already in a town!" 
 			end
 
+			if towny.get_block_by_pos(player_pos) then
+
+				return false, "There's already a town here!"
+			end
+
 			local town = towny.town.new(player, paramv[2])
 
 			minetest.chat_send_all(("%s has started a new town called '%s'!"):format(player_name,
@@ -347,6 +352,28 @@ function (player_name, params)
 			return true, "Your town has successfully been founded!"
 		end
 	end
+
+	if paramv[1] == "delete" then
+
+		local town = resident.town
+		if not town then
+			return false, "You don't have a town!"
+		end
+
+		if paramv[2] == "yes" then
+			if not resident.is_mayor then
+				return false, "Only mayors can delete their town."
+			end
+
+			minetest.chat_send_all(("The town of %s has fallen!"):format(town.name))
+			resident.town:delete()
+
+			return true, "You have successfully deleted your town."
+		end
+
+		return false, "Warning: this will permanently delete your town. Everything protected will be wilderness. Please run again with 'yes' after the command to confirm."
+	end
+
 	--[[
 	elseif (pr1 == "invite" and not minetest.get_player_by_name(pr2)) then
 		return invite_respond(name, (pr2:lower() == "accept" or minetest.is_yes(pr2)))

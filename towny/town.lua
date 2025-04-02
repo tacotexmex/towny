@@ -84,6 +84,14 @@ function towny.town.new_from_data(data)
 	return data
 end
 
+function towny.town:delete()
+	towny.array_remove(towny.town_array, self.index)
+	for _, res in pairs(self.members) do
+		res.town = nil
+	end
+	self = nil
+end
+
 function towny.visualize_town(res)
 	for i = 1, #res.town do
 		towny.visualize_block(res.town[i], res.name)
