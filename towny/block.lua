@@ -10,14 +10,16 @@ function towny.block.new(pos, town)
 
 	town[#town + 1] = block
 	block.index = #town
-	
-	block.blockpos = vector.new(math.floor(pos.x / 16),
-		math.floor(pos.y / 16),
-		math.floor(pos.z / 16))
+
+	-- + 0.5 because edges of nodes sometimes get floored to the block
+	-- behind it
+	block.blockpos = vector.new(math.floor((pos.x + 0.5)/ 16),
+		math.floor((pos.y + 0.5)/ 16),
+		math.floor((pos.z + 0.5)/ 16))
 	block.pos_min = vector.new(block.blockpos.x * 16,
 		block.blockpos.y * 16,
 		block.blockpos.z * 16)
-	
+
 	block.town = town
 
 	-- 5 groups
@@ -110,12 +112,12 @@ function towny.get_block_by_pos(pos)
 		for j = 1, #town do
 			block = town[j]
 			-- `- 0.5` and `+ 15.5` because we're checking the edge of the node
-			if pos.x > block.pos_min.x - 0.5 and 
-				pos.x < block.pos_min.x + 15.5 and
-				pos.y > block.pos_min.y - 0.5 and 
-				pos.y < block.pos_min.y + 15.5 and
-				pos.z > block.pos_min.z - 0.5 and 
-				pos.z < block.pos_min.z + 15.5 then
+			if pos.x >= block.pos_min.x - 0.5 and
+				pos.x <= block.pos_min.x + 15.5 and
+				pos.y >= block.pos_min.y - 0.5 and
+				pos.y <= block.pos_min.y + 15.5 and
+				pos.z >= block.pos_min.z - 0.5 and
+				pos.z <= block.pos_min.z + 15.5 then
 
 				return block
 			end
