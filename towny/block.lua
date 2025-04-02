@@ -127,8 +127,8 @@ function towny.get_block_by_pos(pos)
 	return nil
 end
 
-local function has_flag(access, flag)
-	return bit.band(access, flag) == flag
+local function has_flag(bit_mask, flag)
+	return bit.band(bit_mask, flag) == flag
 end
 
 -- WIP: i'm trying to implement plot groups and permissions

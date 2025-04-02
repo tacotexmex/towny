@@ -478,11 +478,88 @@ function (player_name, params)
 	return false
 end})
 
+local function has_flag(bit_mask, flag)
+	return bit.band(bit_mask, flag) == flag
+end
+
 minetest.register_chatcommand("plot", {
-	description = "Manage your town plot. Run /town help plot for more information.",
+	description = "Manage your town blocks. Run /plot help for more information.",
 	privs = {towny = true},
 	func =
 
 function (player_name, params)
-	return true, "plot"
+
+	local player = minetest.get_player_by_name(player_name)
+	if not player then
+		return false, "Can't run command on behalf of offline player."
+	end
+
+	local player_pos = towny.get_player_pos(player)
+
+	local paramc, paramv = get_paramc_and_paramv(params)
+	local resident = towny.residents[player_name]
+
+	if paramv[1]:len() == 0 then
+		-- TODO: help
+	end
+
+	if paramv[1] == "perm" then
+		local block = towny.get_block_by_pos(player_pos)
+		if not block then
+			return false, "There is no block here."
+		end
+		local str = "Block permissions:\n"
+		str = str .. "\nResident:\n"
+		if has_flag(block[towny.GROUP_RESIDENT], towny.PERM_PLACE) then
+			str = str .. "p"
+		else
+			str = str .. "-"
+		end
+		if has_flag(block[towny.GROUP_RESIDENT], towny.PERM_DIG) then
+			str = str .. "d"
+		else
+			str = str .. "-"
+		end
+
+		return true, str
+	end
+
+	if paramv[1] == "set" then
+		local block = towny.get_block_by_pos(player_pos)
+		if paramv[2] == "perm" then
+			if paramv[3] == "resident" then
+				if paramv[4] == "on" then
+					block[towny.GROUP_RESIDENT] = bit.bor(block[towny.GROUP_RESIDENT], towny.PERM_PLACE + towny.PERM_DIG)
+					return true
+				end
+				if paramv[4] == "off" then
+					block[towny.GROUP_RESIDENT] = bit.band(block[towny.GROUP_RESIDENT], bit.bnot(towny.PERM_PLACE + towny.PERM_DIG))
+					return true
+				end
+
+				if paramv[4] == "place" then
+					if paramv[5] == "on" then
+						block[towny.GROUP_RESIDENT] = bit.bor(block[towny.GROUP_RESIDENT], towny.PERM_PLACE)
+						return true
+					end
+					if paramv[5] == "off" then
+						block[towny.GROUP_RESIDENT] = bit.band(block[towny.GROUP_RESIDENT], bit.bnot(towny.PERM_PLACE))
+						return true
+					end
+				end
+
+				if paramv[4] == "dig" then
+					if paramv[5] == "on" then
+						block[towny.GROUP_RESIDENT] = bit.bor(block[towny.GROUP_RESIDENT], towny.PERM_DIG)
+						return true
+					end
+					if paramv[5] == "off" then
+						block[towny.GROUP_RESIDENT] = bit.band(block[towny.GROUP_RESIDENT], bit.bnot(towny.PERM_DIG))
+						return true
+					end
+				end
+			end
+		end
+	end
+	return false
 end})
