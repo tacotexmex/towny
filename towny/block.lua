@@ -140,7 +140,7 @@ minetest.register_on_mods_loaded(function()
 			on_place = 
 function(itemstack, placer, pointed_thing)
 	
-	local pos = minetest.get_pointed_thing_position(pointed_thing)
+	local pos = minetest.get_pointed_thing_position(pointed_thing, true)
 	local block = towny.get_block_by_pos(pos)
 	if block then
 		local forbidden = true
@@ -161,27 +161,51 @@ function(itemstack, placer, pointed_thing)
 end
 
 		})
-		--[[ TODO: implement groups for PERM_DIG
 		if old_can_dig then
 			minetest.override_item(nodename, {
-				can_dig = function(pos, player)
-					if towny.get_block_by_pos(pos) then
-						return false
-					end
-					return old_can_dig(pos, player)
-				end
+				can_dig =
+function(pos, player)
+	local block = towny.get_block_by_pos(pos)
+	if block then
+		local forbidden = true
+
+		if has_flag(block[towny.GROUP_RESIDENT], towny.PERM_DIG) then
+			if block.town.members[player:get_player_name()] then
+				forbidden = false
+			end
+		end
+		-- TODO: more groups
+
+		if forbidden then
+			return false
+		end
+	end
+	return old_can_dig(pos, player)
+end
 			})
 		else
 			minetest.override_item(nodename, {
-				can_dig = function(pos, player)
-					if towny.get_block_by_pos(pos) then
-						return false
-					end
-					return true
-				end
+				can_dig =
+function(pos, player)
+	local block = towny.get_block_by_pos(pos)
+	if block then
+		local forbidden = true
+
+		if has_flag(block[towny.GROUP_RESIDENT], towny.PERM_DIG) then
+			if block.town.members[player:get_player_name()] then
+				forbidden = false
+			end
+		end
+		-- TODO: more groups
+
+		if forbidden then
+			return false
+		end
+	end
+	return true
+end
 			})
 		end
-		]]--
 	end
 end)
 
