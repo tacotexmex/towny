@@ -28,19 +28,25 @@ towny = {
 
 	-- groups are who can do things in a towny block,
 	-- perms are what they can do
-	--GROUP_FRIEND = 1, TODO: friends
-	GROUP_RESIDENT = 2,
+	GROUP_TRUSTED = 1, -- trusted players for a town or block
+	GROUP_RESIDENT = 2, -- members of the town
 	-- TODO: nations
 	--GROUP_NATION = 3,
 	--GROUP_ALLY = 4,
-	GROUP_OUTSIDER = 5,
+	GROUP_OUTSIDER = 5, -- everyone else
 
 	PERM_PLACE = 1, -- place nodes
 	PERM_DIG = 2, -- remove nodes
-	--PERM_SWITCH = 4, -- open doors, flip switches, use chests
-	--PERM_ITEMUSE = 8, -- place boats, minecarts, use tools
+	--PERM_FORMSPEC = 4 -- open formspecs, use chests,
+	--PERM_SWITCH = 8, -- open doors, flip switches,
+	--PERM_ITEMUSE = 16, -- place boats, minecarts, use tools
 	
-	-- (claimed by a town) mapblock class, always owned by a town.
+	-- resident bit flags
+	RESIDENT_MAYOR = 1,
+
+	-- claimblock class, always owned by a town. blocks
+	-- can only belong to 1 town. they can be unowned, but can only have 1
+	-- owner
 	block = {
 		-- [1] [2] [3]... perm array, stores perms for each group
 		index = 0, -- index in town's `block_array`
@@ -49,11 +55,13 @@ towny = {
 		is_town_center = false,
 		blockpos = {}, -- vector, block position
 		pos_min = {}, -- vector, min pos
+		owner = "", -- player who owns the block. all blocks start unowned
+		trusted = {}, -- key = resident name, value = resident
 	},
 
 	-- TODO: plots
 	
-	-- Town class, can be nationless
+	-- Town class, can be nationless, can only belong to 1 nation
 	town = {
 		-- [1] [2] [3]... block array, towns keep track of blocks
 		index = 0, -- index in `towny.town_array`
@@ -61,16 +69,17 @@ towny = {
 		name = "",
 		members = {}, -- resident table, key = name
 		pos = {}, -- vector, for spawning (teleporting)
+		trusted = {}, -- key = resident name, value = resident
+		perm_array = {} -- default perms for new blocks
 	},
 
-	-- resident class, can be townless
+	-- resident class, can be townless, residents can only belong to 1
+	-- town and only 1 nation, but can own multiple blocks
 	resident = {
-		friends = {}, -- key = resident name, value = resident
 		nickname = "", -- changeable name
 		name = "", -- minetest name ex. 'singleplayer'
 		town = nil, -- town, resident town
-		-- TODO: have towns keep track of mayors
-		is_mayor = false,
+		flags = 0, -- resident flags, ex: mayor
 	},
 
 	-- array of all current towns
@@ -178,7 +187,7 @@ towny = {
 }
 
 towny.default_perm_array = {
-	--[towny.GROUP_FRIEND] = towny.PERM_PLACE + towny.PERM_DIG,
+	[towny.GROUP_TRUSTED] = towny.PERM_PLACE + towny.PERM_DIG,
 	[towny.GROUP_RESIDENT] = towny.PERM_PLACE + towny.PERM_DIG,
 	--[towny.GROUP_NATION] = 0,
 	--[towny.GROUP_ALLY] = 0,

@@ -1,5 +1,9 @@
 -- Privileges
 
+local function has_flag(bit_mask, flag)
+	return bit.band(bit_mask, flag) == flag
+end
+
 minetest.register_privilege("towny", {
 	description = "Can create and join towns",
 })
@@ -103,7 +107,7 @@ local function create_town_info_str(town)
 		
 		members_str = members_str .. res.nickname .. " "
 
-		if res.is_mayor then
+		if has_flag(res.flags, towny.RESIDENT_MAYOR) then
 			mayors_str = mayors_str .. res.nickname .. " "
 		end
 	end
@@ -361,7 +365,7 @@ function (player_name, params)
 		end
 
 		if paramv[2] == "yes" then
-			if not resident.is_mayor then
+			if not has_flag(resident.flags, towny.RESIDENT_MAYOR) then
 				return false, "Only mayors can delete their town."
 			end
 

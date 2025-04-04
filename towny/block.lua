@@ -2,10 +2,15 @@
 
 --local main_is_protected = minetest.is_protected
 
+local function has_flag(bit_mask, flag)
+	return bit.band(bit_mask, flag) == flag
+end
+
 -- block class constructor
 function towny.block.new(pos, town)
 	
 	local block = {}
+	block.trusted = {}
 	setmetatable(block, towny.block)
 
 	town[#town + 1] = block
@@ -24,7 +29,7 @@ function towny.block.new(pos, town)
 
 	-- 5 groups
 	for i = 1, 5 do
-		block[i] = towny.default_perm_array[i]
+		block[i] = town.perm_array[i]
 	end
 
 	return block
@@ -127,8 +132,37 @@ function towny.get_block_by_pos(pos)
 	return nil
 end
 
-local function has_flag(bit_mask, flag)
-	return bit.band(bit_mask, flag) == flag
+local function is_violation(block, player, perm)
+	local violation = true
+	local name = player:get_player_name()
+
+	if block.owner == name or (block.town.members[name] and has_flag(towny.residents[name].flags, towny.RESIDENT_MAYOR)) then
+		violation = false
+		return violation
+	end
+
+	if has_flag(block[towny.GROUP_TRUSTED], perm) then
+		if next(block.trusted) == nil then
+			if block.town.trusted[name] then
+				violation = false
+				return violation
+			end
+		else
+			if block.trusted[name] then
+				violation = false
+				return violation
+			end
+		end
+	end
+	if has_flag(block[towny.GROUP_RESIDENT], perm) then
+		if block.town.members[name] then
+			violation = false
+			return violation
+		end
+	end
+	-- TODO: more groups
+
+	return violation
 end
 
 -- WIP: i'm trying to implement plot groups and permissions
@@ -143,16 +177,7 @@ function(itemstack, placer, pointed_thing)
 	local pos = minetest.get_pointed_thing_position(pointed_thing, true)
 	local block = towny.get_block_by_pos(pos)
 	if block then
-		local forbidden = true
-
-		if has_flag(block[towny.GROUP_RESIDENT], towny.PERM_PLACE) then
-			if block.town.members[placer:get_player_name()] then
-				forbidden = false
-			end
-		end
-		-- TODO: more groups
-
-		if forbidden then
+		if is_violation(block, placer, towny.PERM_PLACE) then
 			return nil
 		end
 	end
@@ -167,18 +192,7 @@ end
 function(pos, player)
 	local block = towny.get_block_by_pos(pos)
 	if block then
-		local forbidden = true
-
-		if has_flag(block[towny.GROUP_RESIDENT], towny.PERM_DIG) then
-			if block.town.members[player:get_player_name()] then
-				forbidden = false
-			end
-		end
-		-- TODO: more groups
-
-		if forbidden then
-			return false
-		end
+		return not is_violation(block, player, towny.PERM_DIG)
 	end
 	return old_can_dig(pos, player)
 end
@@ -189,18 +203,7 @@ end
 function(pos, player)
 	local block = towny.get_block_by_pos(pos)
 	if block then
-		local forbidden = true
-
-		if has_flag(block[towny.GROUP_RESIDENT], towny.PERM_DIG) then
-			if block.town.members[player:get_player_name()] then
-				forbidden = false
-			end
-		end
-		-- TODO: more groups
-
-		if forbidden then
-			return false
-		end
+		return not is_violation(block, player, towny.PERM_DIG)
 	end
 	return true
 end

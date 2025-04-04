@@ -36,7 +36,14 @@ function towny.town.new(player, town_name)
         
 	local town = {}
 	town.members = {}
+	town.trusted = {}
+	town.perm_array = {}
 	setmetatable(town, towny.town)
+
+	-- 5 groups
+	for i = 1, 5 do
+		town.perm_array[i] = towny.default_perm_array[i]
+	end
 
 	local town_array = towny.town_array
 	town_array[#town_array + 1] = town
@@ -52,8 +59,8 @@ function towny.town.new(player, town_name)
 	town.members[res.name] = res
 	
 	res.town = town
-	res.is_mayor = true
-	
+	res.flags = bit.bor(res.flags, towny.RESIDENT_MAYOR)
+
 	--[[
 	if towny.regions.protection_mod(p1,p2) then
 		return err_msg(player, "This area is protected by another protection mod! Please ensure that this is not the case.")
