@@ -482,8 +482,39 @@ function (player_name, params)
 	return false
 end})
 
-local function has_flag(bit_mask, flag)
-	return bit.band(bit_mask, flag) == flag
+local function process_group(group, paramv, block)
+	if paramv[4] == "on" then
+		block[group] = bit.bor(block[group], towny.PERM_PLACE + towny.PERM_DIG)
+		return true
+	end
+	if paramv[4] == "off" then
+		block[group] = bit.band(block[group], bit.bnot(towny.PERM_PLACE + towny.PERM_DIG))
+		return true
+	end
+
+	if paramv[4] == "place" then
+		if paramv[5] == "on" then
+			block[group] = bit.bor(block[group], towny.PERM_PLACE)
+			return true
+		end
+		if paramv[5] == "off" then
+			block[group] = bit.band(block[group], bit.bnot(towny.PERM_PLACE))
+			return true
+		end
+	end
+
+	if paramv[4] == "dig" then
+		if paramv[5] == "on" then
+			block[group] = bit.bor(block[group], towny.PERM_DIG)
+			return true
+		end
+		if paramv[5] == "off" then
+			block[group] = bit.band(block[group], bit.bnot(towny.PERM_DIG))
+			return true
+		end
+	end
+
+	return false
 end
 
 minetest.register_chatcommand("plot", {
@@ -504,15 +535,31 @@ function (player_name, params)
 	local resident = towny.residents[player_name]
 
 	if paramv[1]:len() == 0 then
-		-- TODO: help
-	end
-
-	if paramv[1] == "perm" then
 		local block = towny.get_block_by_pos(player_pos)
 		if not block then
 			return false, "There is no block here."
 		end
-		local str = "Block permissions:\n"
+		local str = ""
+		str = str .. "Owner: " .. block.owner .. "\n"
+		str = str .. "Trusted Players: "
+		for name, _ in pairs(block.trusted) do
+			str = str .. name .. " "
+		end
+		str = str .. "\n"
+
+		str = str .. "Block permissions:\n"
+		str = str .. "\nTrusted:\n"
+		if has_flag(block[towny.GROUP_TRUSTED], towny.PERM_PLACE) then
+			str = str .. "p"
+		else
+			str = str .. "-"
+		end
+		if has_flag(block[towny.GROUP_TRUSTED], towny.PERM_DIG) then
+			str = str .. "d"
+		else
+			str = str .. "-"
+		end
+
 		str = str .. "\nResident:\n"
 		if has_flag(block[towny.GROUP_RESIDENT], towny.PERM_PLACE) then
 			str = str .. "p"
@@ -528,40 +575,69 @@ function (player_name, params)
 		return true, str
 	end
 
+	if paramv[1] == "trusted" then
+		local block = towny.get_block_by_pos(player_pos)
+		if not block then
+			return false, "There is no block here."
+		end
+		if paramv[2] == "add" then
+			if paramv[3] then
+				local res = towny.residents[paramv[3]]
+				if res then
+					block.trusted[res.name] = res
+					return true
+				else
+					return false, "There is no player named '" .. paramv[3] .. "'."
+				end
+			end
+		end
+		if paramv[2] == "remove" then
+			if paramv[3] then
+				local res = block.trusted[paramv[3]]
+				if res then
+					block.trusted[res.name] = nil
+					return true
+				else
+					return false, "'" .. paramv[3] .. "' is not on the trusted list."
+				end
+			end
+		end
+	end
+
 	if paramv[1] == "set" then
 		local block = towny.get_block_by_pos(player_pos)
+		if not block then
+			return false, "There is no block here."
+		end
+
+		if not (block.owner == player_name or (block.town.members[player_name] and has_flag(towny.residents[player_name].flags, towny.RESIDENT_MAYOR))) then
+			return false, "You don't own this block or this town."
+		end
+
 		if paramv[2] == "perm" then
+			if paramv[3] == "trusted" then
+				if process_group(towny.GROUP_TRUSTED, paramv, block) then
+					return true
+				end
+			end
 			if paramv[3] == "resident" then
-				if paramv[4] == "on" then
-					block[towny.GROUP_RESIDENT] = bit.bor(block[towny.GROUP_RESIDENT], towny.PERM_PLACE + towny.PERM_DIG)
+				if process_group(towny.GROUP_RESIDENT, paramv, block) then
 					return true
 				end
-				if paramv[4] == "off" then
-					block[towny.GROUP_RESIDENT] = bit.band(block[towny.GROUP_RESIDENT], bit.bnot(towny.PERM_PLACE + towny.PERM_DIG))
+			end
+		end
+		if paramv[2] == "owner" then
+			if paramv[3] then
+				local res = towny.residents[paramv[3]]
+				if res then
+					block.owner = res.name
 					return true
+				else
+					return false, "There is no player named '" .. paramv[3] .. "'."
 				end
-
-				if paramv[4] == "place" then
-					if paramv[5] == "on" then
-						block[towny.GROUP_RESIDENT] = bit.bor(block[towny.GROUP_RESIDENT], towny.PERM_PLACE)
-						return true
-					end
-					if paramv[5] == "off" then
-						block[towny.GROUP_RESIDENT] = bit.band(block[towny.GROUP_RESIDENT], bit.bnot(towny.PERM_PLACE))
-						return true
-					end
-				end
-
-				if paramv[4] == "dig" then
-					if paramv[5] == "on" then
-						block[towny.GROUP_RESIDENT] = bit.bor(block[towny.GROUP_RESIDENT], towny.PERM_DIG)
-						return true
-					end
-					if paramv[5] == "off" then
-						block[towny.GROUP_RESIDENT] = bit.band(block[towny.GROUP_RESIDENT], bit.bnot(towny.PERM_DIG))
-						return true
-					end
-				end
+			else
+				block.owner = ""
+				return true
 			end
 		end
 	end
