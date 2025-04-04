@@ -26,20 +26,27 @@ towny = {
 		'towny_autosave_interval')) or 900,
 	setting_economy = false,
 
+	-- block permission bit flags
 	-- groups are who can do things in a towny block,
 	-- perms are what they can do
-	GROUP_TRUSTED = 1, -- trusted players for a town or block
-	GROUP_RESIDENT = 2, -- members of the town
+	
+	-- trusted group, trusted players for a town or block
+	PERM_TRUSTED_PLACE = 1, -- place nodes
+	PERM_TRUSTED_DIG = 2, -- remove nodes
+	-- = 4, -- open formspecs, use chests,
+	-- = 8, -- open doors, flip switches,
+	-- = 16, -- place boats, minecarts, use tools	
+	-- resident, members of the town
+	PERM_RESIDENT_PLACE = 32,
+	PERM_RESIDENT_DIG = 64,
+	-- 128,
+	-- 256,
+	-- 512,
+	-- 1024,
 	-- TODO: nations
-	--GROUP_NATION = 3,
-	--GROUP_ALLY = 4,
-	GROUP_OUTSIDER = 5, -- everyone else
-
-	PERM_PLACE = 1, -- place nodes
-	PERM_DIG = 2, -- remove nodes
-	--PERM_FORMSPEC = 4 -- open formspecs, use chests,
-	--PERM_SWITCH = 8, -- open doors, flip switches,
-	--PERM_ITEMUSE = 16, -- place boats, minecarts, use tools
+	-- nation
+	-- ally
+	-- outsider -- everyone else
 	
 	-- resident bit flags
 	RESIDENT_MAYOR = 1,
@@ -48,7 +55,7 @@ towny = {
 	-- can only belong to 1 town. they can be unowned, but can only have 1
 	-- owner
 	block = {
-		-- [1] [2] [3]... perm array, stores perms for each group
+		perms = 0, -- stores perms for each group
 		index = 0, -- index in town's `block_array`
 		name = "",
 		town = nil, -- town, pointer to owner town
@@ -70,7 +77,7 @@ towny = {
 		members = {}, -- resident table, key = name
 		pos = {}, -- vector, for spawning (teleporting)
 		trusted = {}, -- key = resident name, value = resident
-		perm_array = {} -- default perms for new blocks
+		perms = 0, -- default perms for new blocks
 	},
 
 	-- resident class, can be townless, residents can only belong to 1
@@ -186,13 +193,9 @@ towny = {
 	--},
 }
 
-towny.default_perm_array = {
-	[towny.GROUP_TRUSTED] = towny.PERM_PLACE + towny.PERM_DIG,
-	[towny.GROUP_RESIDENT] = towny.PERM_PLACE + towny.PERM_DIG,
-	--[towny.GROUP_NATION] = 0,
-	--[towny.GROUP_ALLY] = 0,
-	[towny.GROUP_OUTSIDER] = 0,
-}
+towny.default_perms =
+	towny.PERM_TRUSTED_PLACE + towny.PERM_TRUSTED_DIG +
+	towny.PERM_RESIDENT_PLACE + towny.PERM_RESIDENT_DIG
 
 towny.block.__index = towny.block
 towny.town.__index = towny.town

@@ -27,10 +27,7 @@ function towny.block.new(pos, town)
 
 	block.town = town
 
-	-- 5 groups
-	for i = 1, 5 do
-		block[i] = town.perm_array[i]
-	end
+	block.perms = town.perms
 
 	return block
 end
@@ -132,7 +129,7 @@ function towny.get_block_by_pos(pos)
 	return nil
 end
 
-local function is_violation(block, player, perm)
+local function is_violation(block, player, PERM)
 	local violation = true
 	local name = player:get_player_name()
 
@@ -141,7 +138,8 @@ local function is_violation(block, player, perm)
 		return violation
 	end
 
-	if has_flag(block[towny.GROUP_TRUSTED], perm) then
+	-- `.. PERM` is lazy
+	if has_flag(block.perms, towny["PERM_TRUSTED_" .. PERM]) then
 		if next(block.trusted) == nil then
 			if block.town.trusted[name] then
 				violation = false
@@ -154,7 +152,7 @@ local function is_violation(block, player, perm)
 			end
 		end
 	end
-	if has_flag(block[towny.GROUP_RESIDENT], perm) then
+	if has_flag(block.perms, towny["PERM_RESIDENT_" .. PERM]) then
 		if block.town.members[name] then
 			violation = false
 			return violation
@@ -177,7 +175,7 @@ function(itemstack, placer, pointed_thing)
 	local pos = minetest.get_pointed_thing_position(pointed_thing, true)
 	local block = towny.get_block_by_pos(pos)
 	if block then
-		if is_violation(block, placer, towny.PERM_PLACE) then
+		if is_violation(block, placer, "PLACE") then
 			return nil
 		end
 	end
@@ -192,7 +190,7 @@ end
 function(pos, player)
 	local block = towny.get_block_by_pos(pos)
 	if block then
-		return not is_violation(block, player, towny.PERM_DIG)
+		return not is_violation(block, player, "DIG")
 	end
 	return old_can_dig(pos, player)
 end
@@ -203,7 +201,7 @@ end
 function(pos, player)
 	local block = towny.get_block_by_pos(pos)
 	if block then
-		return not is_violation(block, player, towny.PERM_DIG)
+		return not is_violation(block, player, "DIG")
 	end
 	return true
 end

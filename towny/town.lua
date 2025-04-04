@@ -37,13 +37,9 @@ function towny.town.new(player, town_name)
 	local town = {}
 	town.members = {}
 	town.trusted = {}
-	town.perm_array = {}
 	setmetatable(town, towny.town)
 
-	-- 5 groups
-	for i = 1, 5 do
-		town.perm_array[i] = towny.default_perm_array[i]
-	end
+	town.perms = towny.default_perms
 
 	local town_array = towny.town_array
 	town_array[#town_array + 1] = town

@@ -482,34 +482,38 @@ function (player_name, params)
 	return false
 end})
 
-local function process_group(group, paramv, block)
+-- `.. GROUP ..` is lazy
+local function process_group(GROUP, paramv, block)
+	local PERM_GROUP_PLACE = "PERM_" .. GROUP .. "_PLACE"
+	local PERM_GROUP_DIG = "PERM_" .. GROUP .. "_DIG"
+
 	if paramv[4] == "on" then
-		block[group] = bit.bor(block[group], towny.PERM_PLACE + towny.PERM_DIG)
+		block.perms = bit.bor(block.perms, towny[PERM_GROUP_PLACE] + towny[PERM_GROUP_DIG])
 		return true
 	end
 	if paramv[4] == "off" then
-		block[group] = bit.band(block[group], bit.bnot(towny.PERM_PLACE + towny.PERM_DIG))
+		block.perms = bit.band(block.perms, bit.bnot(towny[PERM_GROUP_PLACE] + towny[PERM_GROUP_DIG]))
 		return true
 	end
 
 	if paramv[4] == "place" then
 		if paramv[5] == "on" then
-			block[group] = bit.bor(block[group], towny.PERM_PLACE)
+			block.perms = bit.bor(block.perms, towny[PERM_GROUP_PLACE])
 			return true
 		end
 		if paramv[5] == "off" then
-			block[group] = bit.band(block[group], bit.bnot(towny.PERM_PLACE))
+			block.perms = bit.band(block.perms, bit.bnot(towny[PERM_GROUP_PLACE]))
 			return true
 		end
 	end
 
 	if paramv[4] == "dig" then
 		if paramv[5] == "on" then
-			block[group] = bit.bor(block[group], towny.PERM_DIG)
+			block.perms = bit.bor(block.perms, towny[PERM_GROUP_DIG])
 			return true
 		end
 		if paramv[5] == "off" then
-			block[group] = bit.band(block[group], bit.bnot(towny.PERM_DIG))
+			block.perms = bit.band(block.perms, bit.bnot(towny[PERM_GROUP_DIG]))
 			return true
 		end
 	end
@@ -549,24 +553,24 @@ function (player_name, params)
 
 		str = str .. "Block permissions:\n"
 		str = str .. "\nTrusted:\n"
-		if has_flag(block[towny.GROUP_TRUSTED], towny.PERM_PLACE) then
+		if has_flag(block.perms, towny.PERM_TRUSTED_PLACE) then
 			str = str .. "p"
 		else
 			str = str .. "-"
 		end
-		if has_flag(block[towny.GROUP_TRUSTED], towny.PERM_DIG) then
+		if has_flag(block.perms, towny.PERM_TRUSTED_DIG) then
 			str = str .. "d"
 		else
 			str = str .. "-"
 		end
 
 		str = str .. "\nResident:\n"
-		if has_flag(block[towny.GROUP_RESIDENT], towny.PERM_PLACE) then
+		if has_flag(block.perms, towny.PERM_RESIDENT_PLACE) then
 			str = str .. "p"
 		else
 			str = str .. "-"
 		end
-		if has_flag(block[towny.GROUP_RESIDENT], towny.PERM_DIG) then
+		if has_flag(block.perms, towny.PERM_RESIDENT_DIG) then
 			str = str .. "d"
 		else
 			str = str .. "-"
@@ -616,12 +620,12 @@ function (player_name, params)
 
 		if paramv[2] == "perm" then
 			if paramv[3] == "trusted" then
-				if process_group(towny.GROUP_TRUSTED, paramv, block) then
+				if process_group("TRUSTED", paramv, block) then
 					return true
 				end
 			end
 			if paramv[3] == "resident" then
-				if process_group(towny.GROUP_RESIDENT, paramv, block) then
+				if process_group("RESIDENT", paramv, block) then
 					return true
 				end
 			end
