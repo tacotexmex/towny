@@ -52,7 +52,7 @@ function towny.block:delete()
 end
 
 -- Visualize a block
-function towny.visualize_block(block, player_name)
+function towny.block:visualize(player_name)
 	
 	local i
 	for i = 0, 15 do
@@ -61,7 +61,7 @@ function towny.visualize_block(block, player_name)
 		
 		minetest.add_particle({
 			pos = vector.add(
-				block.pos_min,
+				self.pos_min,
 				vector.new(0, i, 0)
 			),
 			expirationtime = 10,
@@ -71,7 +71,7 @@ function towny.visualize_block(block, player_name)
 		})
 		minetest.add_particle({
 			pos = vector.add(
-				vector.new(block.pos_min.x + 15, block.pos_min.y, block.pos_min.z),
+				vector.new(self.pos_min.x + 15, self.pos_min.y, self.pos_min.z),
 				vector.new(0, i, 0)
 			),
 			expirationtime = 10,
@@ -81,7 +81,7 @@ function towny.visualize_block(block, player_name)
 		})
 		minetest.add_particle({
 			pos = vector.add(
-				vector.new(block.pos_min.x + 15, block.pos_min.y, block.pos_min.z + 15),
+				vector.new(self.pos_min.x + 15, self.pos_min.y, self.pos_min.z + 15),
 				vector.new(0, i, 0)
 			),
 			expirationtime = 10,
@@ -91,7 +91,7 @@ function towny.visualize_block(block, player_name)
 		})
 		minetest.add_particle({
 			pos = vector.add(
-				vector.new(block.pos_min.x, block.pos_min.y, block.pos_min.z + 15),
+				vector.new(self.pos_min.x, self.pos_min.y, self.pos_min.z + 15),
 				vector.new(0, i, 0)
 			),
 			expirationtime = 10,
@@ -100,6 +100,13 @@ function towny.visualize_block(block, player_name)
 			playername = player_name,
 		})
 	end
+end
+
+function towny.block:add_perms(perms)
+	self.perms = bit.bor(self.perms, perms)
+end
+function towny.block:remove_perms(perms)
+	self.perms = bit.band(self.perms, bit.bnot(perms))
 end
 
 -- Test to see if a position is in a block, return block

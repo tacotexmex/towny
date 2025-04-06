@@ -209,6 +209,14 @@ function towny.array_remove(array, index)
 	end
 end
 
+-- use the players head, not their feet.
+function towny.get_player_pos(player)
+	local minetest_pos = player:get_pos()
+	local pos = minetest_pos:copy()
+        pos.y = pos.y + 1.5
+        return pos
+end
+
 dofile(towny.modpath .. "/resident.lua")
 dofile(towny.modpath .. "/block.lua")
 dofile(towny.modpath .. "/town.lua")

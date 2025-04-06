@@ -1,11 +1,3 @@
--- use the players head, not their feet.
-function towny.get_player_pos(player)
-	local minetest_pos = player:get_pos()
-	local pos = minetest_pos:copy()
-        pos.y = pos.y + 1.5
-        return pos
-end
-
 -- town class constructor
 function towny.town.new(player, town_name)
 	
@@ -68,8 +60,6 @@ function towny.town.new(player, town_name)
 	end
 	]]--
 	
-	towny.visualize_block(block)
-	
 	return town
 end
 
@@ -95,9 +85,28 @@ function towny.town:delete()
 	self = nil
 end
 
-function towny.visualize_town(res)
-	for i = 1, #res.town do
-		towny.visualize_block(res.town[i], res.name)
+function towny.town:visualize(player_name)
+	for i = 1, #self do
+		self[i]:visualize(player_name)
+	end
+end
+
+function towny.town:add_perms(perms)
+	self.perms = bit.bor(self.perms, perms)
+	for i = 1, #self do
+		local block = self[i]
+		if block.owner == "" then
+			block:add_perms(perms)
+		end
+	end
+end
+function towny.town:remove_perms(perms)
+	self.perms = bit.band(self.perms, bit.bnot(perms))
+	for i = 1, #self do
+		local block = self[i]
+		if block.owner == "" then
+			block:remove_perms(perms)
+		end
 	end
 end
 

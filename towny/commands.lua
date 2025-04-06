@@ -229,57 +229,38 @@ function (player_name, params)
 	return false
 end})
 
-local function town_on_perms(town, perms)
-	town.perms = bit.bor(town.perms, perms)
-	for i = 1, #town do
-		local block = town[i]
-		if block.owner == "" then
-			block.perms = bit.bor(block.perms, perms)
-		end
-	end
-end
-local function town_off_perms(town, perms)
-	town.perms = bit.band(town.perms, bit.bnot(perms))
-	for i = 1, #town do
-		local block = town[i]
-		if block.owner == "" then
-			block.perms = bit.band(block.perms, bit.bnot(perms))
-		end
-	end
-end
-
 -- `.. GROUP ..` is lazy
-local function town_process_group(GROUP, paramv, town)
+local function process_group(GROUP, paramv, obj)
 	local PERM_GROUP_PLACE = "PERM_" .. GROUP .. "_PLACE"
 	local PERM_GROUP_DIG = "PERM_" .. GROUP .. "_DIG"
 
 	if paramv[4] == "on" then
-		town_on_perms(town, towny[PERM_GROUP_PLACE] + towny[PERM_GROUP_DIG])
+		obj:add_perms(towny[PERM_GROUP_PLACE] + towny[PERM_GROUP_DIG])
 		return true
 	end
 	if paramv[4] == "off" then
-		town_off_perms(town, towny[PERM_GROUP_PLACE] + towny[PERM_GROUP_DIG])
+		obj:remove_perms(towny[PERM_GROUP_PLACE] + towny[PERM_GROUP_DIG])
 		return true
 	end
 
 	if paramv[4] == "place" then
 		if paramv[5] == "on" then
-			town_on_perms(town, towny[PERM_GROUP_PLACE])
+			obj:add_perms(towny[PERM_GROUP_PLACE])
 			return true
 		end
 		if paramv[5] == "off" then
-			town_off_perms(town, towny[PERM_GROUP_PLACE])
+			obj:remove_perms(towny[PERM_GROUP_PLACE])
 			return true
 		end
 	end
 
 	if paramv[4] == "dig" then
 		if paramv[5] == "on" then
-			town_on_perms(town, towny[PERM_GROUP_DIG])
+			obj:add_perms(towny[PERM_GROUP_DIG])
 			return true
 		end
 		if paramv[5] == "off" then
-			town_off_perms(town, towny[PERM_GROUP_DIG])
+			obj:remove_perms(towny[PERM_GROUP_DIG])
 			return true
 		end
 	end
@@ -374,7 +355,7 @@ function (player_name, params)
 		if not resident.town then
 			return false, "You have no town to show."
 		end
-		towny.visualize_town(resident)
+		resident.town:visualize(resident.name)
 		return true
 	end
 
@@ -390,7 +371,7 @@ function (player_name, params)
 
 		local block = towny.block.new(player_pos, resident.town)
 		
-		towny.visualize_block(block)
+		block:visualize()
 		
 		return true, 
 			"Successfully claimed block " .. block.blockpos:to_string() .. "."
@@ -431,6 +412,7 @@ function (player_name, params)
 			end
 
 			local town = towny.town.new(player, paramv[2])
+			town:visualize(player_name)
 
 			minetest.chat_send_all(("%s has started a new town called '%s'!"):format(player_name,
 				town.name))
@@ -446,11 +428,11 @@ function (player_name, params)
 			return false, "You don't have a town!"
 		end
 
-		if paramv[2] == "yes" then
-			if not has_flag(resident.flags, towny.RESIDENT_MAYOR) then
-				return false, "Only mayors can delete their town."
-			end
+		if not has_flag(resident.flags, towny.RESIDENT_MAYOR) then
+			return false, "Only mayors can delete their town."
+		end
 
+		if paramv[2] == "yes" then
 			minetest.chat_send_all(("The town of %s has fallen!"):format(town.name))
 			resident.town:delete()
 
@@ -467,12 +449,12 @@ function (player_name, params)
 
 		if paramv[2] == "perm" then
 			if paramv[3] == "trusted" then
-				if town_process_group("TRUSTED", paramv, resident.town) then
+				if process_group("TRUSTED", paramv, resident.town) then
 					return true
 				end
 			end
 			if paramv[3] == "resident" then
-				if town_process_group("RESIDENT", paramv, resident.town) then
+				if process_group("RESIDENT", paramv, resident.town) then
 					return true
 				end
 			end
@@ -599,52 +581,6 @@ function (player_name, params)
 	return false
 end})
 
-local function on_perms(block, perms)
-	block.perms = bit.bor(block.perms, perms)
-end
-local function off_perms(block, perms)
-	block.perms = bit.band(block.perms, bit.bnot(perms))
-end
-
--- `.. GROUP ..` is lazy
-local function process_group(GROUP, paramv, block)
-	local PERM_GROUP_PLACE = "PERM_" .. GROUP .. "_PLACE"
-	local PERM_GROUP_DIG = "PERM_" .. GROUP .. "_DIG"
-
-	if paramv[4] == "on" then
-		on_perms(block, towny[PERM_GROUP_PLACE] + towny[PERM_GROUP_DIG])
-		return true
-	end
-	if paramv[4] == "off" then
-		off_perms(block, towny[PERM_GROUP_PLACE] + towny[PERM_GROUP_DIG])
-		return true
-	end
-
-	if paramv[4] == "place" then
-		if paramv[5] == "on" then
-			on_perms(block, towny[PERM_GROUP_PLACE])
-			return true
-		end
-		if paramv[5] == "off" then
-			off_perms(block, towny[PERM_GROUP_PLACE])
-			return true
-		end
-	end
-
-	if paramv[4] == "dig" then
-		if paramv[5] == "on" then
-			on_perms(block, towny[PERM_GROUP_DIG])
-			return true
-		end
-		if paramv[5] == "off" then
-			off_perms(block, towny[PERM_GROUP_DIG])
-			return true
-		end
-	end
-
-	return false
-end
-
 minetest.register_chatcommand("plot", {
 	description = "Manage your town blocks. Run /plot help for more information.",
 	privs = {towny = true},
@@ -753,7 +689,7 @@ function (player_name, params)
 			return false, "There is no block here."
 		end
 
-		towny.visualize_block(block, player_name)
+		block:visualize(player_name)
 		return true
 	end
 	return false
