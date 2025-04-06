@@ -1,9 +1,5 @@
 -- Privileges
 
-local function has_flag(bit_mask, flag)
-	return bit.band(bit_mask, flag) == flag
-end
-
 minetest.register_privilege("towny", {
 	description = "Can create and join towns",
 })
@@ -94,34 +90,6 @@ local function invite_respond(player,response)
 
 	return false, "You do not have any pending invites."
 end
-]]--
-local function create_town_info_str(town)
-
-	local str = ""
-	local i
-
-	local mayors_str = ""
-	local members_str = ""
-
-	for _, res in pairs(town.members) do
-		
-		members_str = members_str .. res.nickname .. " "
-
-		if has_flag(res.flags, towny.RESIDENT_MAYOR) then
-			mayors_str = mayors_str .. res.nickname .. " "
-		end
-	end
-	
-	str = str .. town.name .. "\nMayor(s): ["
-	str = str .. mayors_str
-	str = str .. "]\nLocation: " .. town.pos:to_string() .. "\nMembers: ["
-	str = str .. members_str
-	str = str .. "]\nOwned blocks: " .. #town
-
-	return str
-end
-
---[[
 local function create_towny_help_str()
 
 	local str = ""
@@ -172,6 +140,9 @@ local function create_towny_help_str()
 end
 ]]--
 
+local function has_flag(bit_mask, flag)
+	return bit.band(bit_mask, flag) == flag
+end
 
 -- get parameter count `paramc`, and array of parameter strings `paramv`
 local function get_paramc_and_paramv(str)
@@ -258,6 +229,93 @@ function (player_name, params)
 	return false
 end})
 
+local function town_on_perms(town, perms)
+	town.perms = bit.bor(town.perms, perms)
+	for i = 1, #town do
+		local block = town[i]
+		if block.owner == "" then
+			block.perms = bit.bor(block.perms, perms)
+		end
+	end
+end
+local function town_off_perms(town, perms)
+	town.perms = bit.band(town.perms, bit.bnot(perms))
+	for i = 1, #town do
+		local block = town[i]
+		if block.owner == "" then
+			block.perms = bit.band(block.perms, bit.bnot(perms))
+		end
+	end
+end
+
+-- `.. GROUP ..` is lazy
+local function town_process_group(GROUP, paramv, town)
+	local PERM_GROUP_PLACE = "PERM_" .. GROUP .. "_PLACE"
+	local PERM_GROUP_DIG = "PERM_" .. GROUP .. "_DIG"
+
+	if paramv[4] == "on" then
+		town_on_perms(town, towny[PERM_GROUP_PLACE] + towny[PERM_GROUP_DIG])
+		return true
+	end
+	if paramv[4] == "off" then
+		town_off_perms(town, towny[PERM_GROUP_PLACE] + towny[PERM_GROUP_DIG])
+		return true
+	end
+
+	if paramv[4] == "place" then
+		if paramv[5] == "on" then
+			town_on_perms(town, towny[PERM_GROUP_PLACE])
+			return true
+		end
+		if paramv[5] == "off" then
+			town_off_perms(town, towny[PERM_GROUP_PLACE])
+			return true
+		end
+	end
+
+	if paramv[4] == "dig" then
+		if paramv[5] == "on" then
+			town_on_perms(town, towny[PERM_GROUP_DIG])
+			return true
+		end
+		if paramv[5] == "off" then
+			town_off_perms(town, towny[PERM_GROUP_DIG])
+			return true
+		end
+	end
+
+	return false
+end
+
+local function create_perms_str(perms)
+	local str = ""
+	str = str .. "\nTrusted:\n"
+	if has_flag(perms, towny.PERM_TRUSTED_PLACE) then
+		str = str .. "p"
+	else
+		str = str .. "-"
+	end
+	if has_flag(perms, towny.PERM_TRUSTED_DIG) then
+		str = str .. "d"
+	else
+		str = str .. "-"
+	end
+
+	str = str .. "\nResident:\n"
+	if has_flag(perms, towny.PERM_RESIDENT_PLACE) then
+		str = str .. "p"
+	else
+		str = str .. "-"
+	end
+	if has_flag(perms, towny.PERM_RESIDENT_DIG) then
+		str = str .. "d"
+	else
+		str = str .. "-"
+	end
+
+	return str
+end
+
 minetest.register_chatcommand("town", {
 	description = "Manage your town. Run /town help for more information.",
 	privs = {towny = true},
@@ -276,10 +334,34 @@ function (player_name, params)
 	local resident = towny.residents[player_name]
 
 	if paramv[1]:len() == 0 then
-		if not resident.town then
+		local town = resident.town
+		if not town then
 			return false, "You are not currently in a town."
 		end
-		return true, create_town_info_str(resident.town)
+
+		local str = ""
+		local i
+
+		local mayors_str = ""
+		local members_str = ""
+
+		for _, res in pairs(town.members) do
+			members_str = members_str .. res.nickname .. " "
+
+			if has_flag(res.flags, towny.RESIDENT_MAYOR) then
+				mayors_str = mayors_str .. res.nickname .. " "
+			end
+		end
+
+		str = str .. town.name .. "\nMayor: ["
+		str = str .. mayors_str
+		str = str .. "]\nLocation: " .. town.pos:to_string() .. "\nMembers: ["
+		str = str .. members_str
+		str = str .. "]\nClaimblocks: " .. #town
+
+		str = str .. "\nTown Permissions:\n"
+		str = str .. create_perms_str(town.perms)
+		return true, str
 	end
 
 
@@ -378,6 +460,41 @@ function (player_name, params)
 		return false, "Warning: this will permanently delete your town. Everything protected will be wilderness. Please run again with 'yes' after the command to confirm."
 	end
 
+	if paramv[1] == "set" then
+		if not (resident.town.members[player_name] and has_flag(resident.flags, towny.RESIDENT_MAYOR)) then
+			return false, "You don't own this town."
+		end
+
+		if paramv[2] == "perm" then
+			if paramv[3] == "trusted" then
+				if town_process_group("TRUSTED", paramv, resident.town) then
+					return true
+				end
+			end
+			if paramv[3] == "resident" then
+				if town_process_group("RESIDENT", paramv, resident.town) then
+					return true
+				end
+			end
+		end
+		if paramv[2] == "mayor" then
+			if paramv[3] then
+				local new_mayor = towny.residents[paramv[3]]
+				if new_mayor then
+					if not resident.town.members[paramv[3]] then
+						return false, paramv[3] .. " is not a member of your town."
+					end
+					resident.flags = bit.band(resident.flags, bit.bnot(towny.RESIDENT_MAYOR))
+					new_mayor.flags = bit.bor(new_mayor.flags, towny.RESIDENT_MAYOR)
+					return true
+				else
+					return false, "There is no player named '" .. paramv[3] .. "'."
+				end
+			else
+				return true
+			end
+		end
+	end
 	--[[
 	elseif (pr1 == "invite" and not minetest.get_player_by_name(pr2)) then
 		return invite_respond(name, (pr2:lower() == "accept" or minetest.is_yes(pr2)))
@@ -482,38 +599,45 @@ function (player_name, params)
 	return false
 end})
 
+local function on_perms(block, perms)
+	block.perms = bit.bor(block.perms, perms)
+end
+local function off_perms(block, perms)
+	block.perms = bit.band(block.perms, bit.bnot(perms))
+end
+
 -- `.. GROUP ..` is lazy
 local function process_group(GROUP, paramv, block)
 	local PERM_GROUP_PLACE = "PERM_" .. GROUP .. "_PLACE"
 	local PERM_GROUP_DIG = "PERM_" .. GROUP .. "_DIG"
 
 	if paramv[4] == "on" then
-		block.perms = bit.bor(block.perms, towny[PERM_GROUP_PLACE] + towny[PERM_GROUP_DIG])
+		on_perms(block, towny[PERM_GROUP_PLACE] + towny[PERM_GROUP_DIG])
 		return true
 	end
 	if paramv[4] == "off" then
-		block.perms = bit.band(block.perms, bit.bnot(towny[PERM_GROUP_PLACE] + towny[PERM_GROUP_DIG]))
+		off_perms(block, towny[PERM_GROUP_PLACE] + towny[PERM_GROUP_DIG])
 		return true
 	end
 
 	if paramv[4] == "place" then
 		if paramv[5] == "on" then
-			block.perms = bit.bor(block.perms, towny[PERM_GROUP_PLACE])
+			on_perms(block, towny[PERM_GROUP_PLACE])
 			return true
 		end
 		if paramv[5] == "off" then
-			block.perms = bit.band(block.perms, bit.bnot(towny[PERM_GROUP_PLACE]))
+			off_perms(block, towny[PERM_GROUP_PLACE])
 			return true
 		end
 	end
 
 	if paramv[4] == "dig" then
 		if paramv[5] == "on" then
-			block.perms = bit.bor(block.perms, towny[PERM_GROUP_DIG])
+			on_perms(block, towny[PERM_GROUP_DIG])
 			return true
 		end
 		if paramv[5] == "off" then
-			block.perms = bit.band(block.perms, bit.bnot(towny[PERM_GROUP_DIG]))
+			off_perms(block, towny[PERM_GROUP_DIG])
 			return true
 		end
 	end
@@ -552,29 +676,7 @@ function (player_name, params)
 		str = str .. "\n"
 
 		str = str .. "Block permissions:\n"
-		str = str .. "\nTrusted:\n"
-		if has_flag(block.perms, towny.PERM_TRUSTED_PLACE) then
-			str = str .. "p"
-		else
-			str = str .. "-"
-		end
-		if has_flag(block.perms, towny.PERM_TRUSTED_DIG) then
-			str = str .. "d"
-		else
-			str = str .. "-"
-		end
-
-		str = str .. "\nResident:\n"
-		if has_flag(block.perms, towny.PERM_RESIDENT_PLACE) then
-			str = str .. "p"
-		else
-			str = str .. "-"
-		end
-		if has_flag(block.perms, towny.PERM_RESIDENT_DIG) then
-			str = str .. "d"
-		else
-			str = str .. "-"
-		end
+		str = str .. create_perms_str(block.perms)
 
 		return true, str
 	end
@@ -644,6 +746,15 @@ function (player_name, params)
 				return true
 			end
 		end
+	end
+	if paramv[1] == "show" then
+		local block = towny.get_block_by_pos(player_pos)
+		if not block then
+			return false, "There is no block here."
+		end
+
+		towny.visualize_block(block, player_name)
+		return true
 	end
 	return false
 end})
