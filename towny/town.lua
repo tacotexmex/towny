@@ -29,6 +29,7 @@ function towny.town.new(player, town_name)
 	local town = {}
 	town.members = {}
 	town.trusted = {}
+	town.invites = {}
 	setmetatable(town, towny.town)
 
 	town.perms = towny.default_perms
@@ -108,6 +109,18 @@ function towny.town:remove_perms(perms)
 			block:remove_perms(perms)
 		end
 	end
+end
+
+function towny.get_town_by_name(name)
+	local town
+	for i = 1, #towny.town_array do
+		town = towny.town_array[i]
+		if town.name == name then
+			return town
+		end
+	end
+
+	return nil
 end
 
 --[[

@@ -411,6 +411,10 @@ function (player_name, params)
 				return false, "There's already a town here!"
 			end
 
+			if towny.get_town_by_name(paramv[2]) then
+				return false, "There's already a town named '" .. paramv[2] .. "'."
+			end
+
 			local town = towny.town.new(player, paramv[2])
 			town:visualize(player_name)
 
@@ -476,6 +480,70 @@ function (player_name, params)
 				return true
 			end
 		end
+	end
+
+	if paramv[1] == "invite" then
+		town = resident.town
+		if not town then
+			return false, "You don't have a town!"
+		end
+
+		if paramv[2] == "sent" then
+			local str = ""
+			for _, res in pairs(town.invites) do
+				str = str .. "Resident " .. res.name .. ", "
+			end
+			if str == "" then
+				str = "You sent no invites."
+			end
+
+			return true, str
+		end
+
+		if paramv[2] == "revoke" then
+			if paramv[3] then
+				if town.invites[paramv[3]] then
+					town.invites[paramv[3]] = nil
+					return true, "Invite to " .. paramv[3] .. "revoked."
+				else
+					return false, "You did not invite this player or this player does not exist."
+				end
+			else
+				return false
+			end
+		end
+
+		local invited_res = towny.residents[paramv[2]]
+		if invited_res then
+			if invited_res.town then
+				return false, invited_res.name .. " is already in a town!"
+			end
+			if town.invites[invited_res.name] then
+				return false, "You have already invited " .. invited_res.name .. "!"
+			end
+
+			town.invites[invited_res.name] = invited_res
+			return true, "Sent invite to " .. invited_res.name .. "."
+		else
+			return false, "There is no player named '" .. paramv[2] .. "'."
+		end
+	end
+
+	if paramv[1] == "leave" then
+		local town = resident.town
+		if not town then
+			return false, "You don't have a town!"
+		end
+
+		if has_flag(resident.flags, towny.RESIDENT_MAYOR) then
+			return false, "Mayors can't leave their town, try giving the mayorship to another player or deleting the town."
+		end
+
+		-- keep owned blocks
+		town.members[resident.name] = nil
+		local town_name = town.name
+		resident.town = nil
+		return true, "You have left the town of " .. town_name .. "."
 	end
 	--[[
 	elseif (pr1 == "invite" and not minetest.get_player_by_name(pr2)) then
@@ -694,3 +762,74 @@ function (player_name, params)
 	end
 	return false
 end})
+
+minetest.register_chatcommand("resident", {
+	description = "Resident commands. Run /resident help for more information.",
+	privs = {towny = true},
+	func =
+
+function (player_name, params)
+	local player = minetest.get_player_by_name(player_name)
+	if not player then
+		return false, "Can't run command on behalf of offline player."
+	end
+
+	local player_pos = towny.get_player_pos(player)
+
+	local paramc, paramv = get_paramc_and_paramv(params)
+	local resident = towny.residents[player_name]
+
+	if paramv[1] == "invite" then
+		if resident.town then
+			return false, "You're already in a town!"
+		end
+		if paramv[2] == "accept" then
+			if paramv[3] then
+				local town = towny.get_town_by_name(paramv[3])
+				if town then
+					if not town.invites[player_name] then
+						return false, "You were not invited to this town."
+					end
+
+					town.members[player_name] = resident
+					resident.town = town
+					town.invites[player_name] = nil
+					return true, "You have joined the town of " .. town.name .. "!"
+				else
+					return false, "There is no town named '" .. paramv[3] .. "'."
+				end
+			end
+		end
+		if paramv[2] == "deny" then
+			if paramv[3] then
+				local town = towny.get_town_by_name(paramv[3])
+				if town then
+					if not town.invites[player_name] then
+						return false, "You were not invited to this town."
+					end
+
+					town.invites[player_name] = nil
+					return true, "You have denied the invite."
+				else
+					return false, "There is no town named '" .. paramv[3] .. "'."
+				end
+			end
+		end
+		if paramv[2] == "list" then
+			local str = ""
+			for i = 1, #towny.town_array do
+				local town = towny.town_array[i]
+				if town.invites[player_name] then
+					str = str .. "The town of " .. town.name .. ", "
+				end
+			end
+			if str == "" then
+				str = "You have no invites."
+			end
+			return true, str
+		end
+	end
+
+	return false
+end})
+

@@ -78,6 +78,7 @@ towny = {
 		pos = {}, -- vector, for spawning (teleporting)
 		trusted = {}, -- key = resident name, value = resident
 		perms = 0, -- default perms for new blocks
+		invites = {}, -- resident, invites to towns
 	},
 
 	-- resident class, can be townless, residents can only belong to 1
