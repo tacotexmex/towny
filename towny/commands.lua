@@ -163,6 +163,18 @@ local function create_perms_str(perms)
 		str = str .. "-"
 	end
 
+	str = str .. "\nOutsider:\n"
+	if has_flag(perms, towny.PERM_OUTSIDER_PLACE) then
+		str = str .. "p"
+	else
+		str = str .. "-"
+	end
+	if has_flag(perms, towny.PERM_OUTSIDER_DIG) then
+		str = str .. "d"
+	else
+		str = str .. "-"
+	end
+
 	return str
 end
 
@@ -346,6 +358,11 @@ function (player_name, params)
 			end
 			if paramv[3] == "resident" then
 				if process_group("RESIDENT", paramv, town) then
+					return true
+				end
+			end
+			if paramv[3] == "outsider" then
+				if process_group("OUTSIDER", paramv, town) then
 					return true
 				end
 			end
@@ -535,6 +552,11 @@ function (player_name, params)
 			end
 			if paramv[3] == "resident" then
 				if process_group("RESIDENT", paramv, block) then
+					return true
+				end
+			end
+			if paramv[3] == "outsider" then
+				if process_group("OUTSIDER", paramv, block) then
 					return true
 				end
 			end

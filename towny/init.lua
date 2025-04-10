@@ -42,12 +42,23 @@ towny = {
 	-- 128,
 	-- 256,
 	-- 512,
-	-- 1024,
 	-- TODO: nations
 	-- nation
+	-- 1024,
+	-- 2048
+	-- 4096
+	-- 8192
+	-- 16384
 	-- ally
+	-- 32768
+	-- 65536
+	-- 131072
+	-- 262144
+	-- 524288
 	-- outsider -- everyone else
-	
+	PERM_OUTSIDER_PLACE = 1048576,
+	PERM_OUTSIDER_DIG = 2097152,
+
 	-- resident bit flags
 	RESIDENT_MAYOR = 1,
 

@@ -132,37 +132,44 @@ function towny.get_block_by_pos(pos)
 end
 
 local function is_violation(block, player, PERM)
-	local violation = true
 	local name = player:get_player_name()
+	local is_trusted = false
+	local is_member = false
 
 	if block.owner == name or (block.town.members[name] and has_flag(towny.residents[name].flags, towny.RESIDENT_MAYOR)) then
 		violation = false
 		return violation
 	end
 
-	-- `.. PERM` is lazy
-	if has_flag(block.perms, towny["PERM_TRUSTED_" .. PERM]) then
-		if next(block.trusted) == nil then
-			if block.town.trusted[name] then
-				violation = false
-				return violation
-			end
-		else
-			if block.trusted[name] then
-				violation = false
-				return violation
-			end
+	local trusted
+	if next(block.trusted) == nil then
+		trusted = block.town.trusted
+	else
+		trusted = block.trusted
+	end
+	if trusted[name] then
+		is_trusted = true
+		-- `.. PERM` is lazy
+		if has_flag(block.perms, towny["PERM_TRUSTED_" .. PERM]) then
+			return false
 		end
 	end
-	if has_flag(block.perms, towny["PERM_RESIDENT_" .. PERM]) then
-		if block.town.members[name] then
-			violation = false
-			return violation
-		end
-	end
-	-- TODO: more groups
 
-	return violation
+	if block.town.members[name] then
+		is_member = true
+		if has_flag(block.perms, towny["PERM_RESIDENT_" .. PERM]) then
+			return false
+		end
+	end
+
+	-- TODO: more groups
+	if not (is_trusted or is_member) then
+		if has_flag(block.perms, towny["PERM_OUTSIDER_" .. PERM]) then
+			return false
+		end
+	end
+
+	return true
 end
 
 -- WIP: i'm trying to implement plot groups and permissions
