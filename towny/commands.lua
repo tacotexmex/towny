@@ -195,6 +195,15 @@ function (player_name, params)
 		local mayors_str = ""
 		local members_str = ""
 
+		str = str .. "Open: "
+		if has_flag(town.flags, towny.TOWN_OPEN) then
+			str = str .. "true"
+		else
+			str = str .. "false"
+		end
+		str = str .. ", "
+		str = str .. "\n"
+
 		for _, res in pairs(town.members) do
 			members_str = members_str .. res.nickname .. " "
 
@@ -203,14 +212,16 @@ function (player_name, params)
 			end
 		end
 
-		str = str .. town.name .. "\nMayor: ["
-		str = str .. mayors_str
-		str = str .. "]\nLocation: " .. town.pos:to_string() .. "\nMembers: ["
-		str = str .. members_str
-		str = str .. "]\nClaimblocks: " .. #town
+		str = str .. town.name .. "\n"
+		str = str .. "Mayor: ["
+		str = str .. mayors_str .. "]\n"
+		str = str .. "Location: " .. town.pos:to_string() .. "\nMembers: ["
+		str = str .. members_str .. "]\n"
+		str = str .. "Claimblocks: " .. #town
 
 		str = str .. "\nTown Permissions:\n"
 		str = str .. create_perms_str(town.perms)
+
 		return true, str
 	end
 
@@ -308,6 +319,8 @@ function (player_name, params)
 		if paramv[2] == "yes" then
 			minetest.chat_send_all(("The town of %s has fallen!"):format(town.name))
 			resident.town:delete()
+			-- remove mayor flag
+			resident.flags = bit.band(resident.flags, bit.bnot(towny.RESIDENT_MAYOR))
 
 			return true, "You have successfully deleted your town."
 		end
@@ -316,18 +329,23 @@ function (player_name, params)
 	end
 
 	if paramv[1] == "set" then
-		if not (resident.town.members[player_name] and has_flag(resident.flags, towny.RESIDENT_MAYOR)) then
+		local town = resident.town
+		if not town then
+			return false, "You don't have a town!"
+		end
+
+		if not (town.members[player_name] and has_flag(resident.flags, towny.RESIDENT_MAYOR)) then
 			return false, "You don't own this town."
 		end
 
 		if paramv[2] == "perm" then
 			if paramv[3] == "trusted" then
-				if process_group("TRUSTED", paramv, resident.town) then
+				if process_group("TRUSTED", paramv, town) then
 					return true
 				end
 			end
 			if paramv[3] == "resident" then
-				if process_group("RESIDENT", paramv, resident.town) then
+				if process_group("RESIDENT", paramv, town) then
 					return true
 				end
 			end
@@ -348,6 +366,22 @@ function (player_name, params)
 			else
 				return true
 			end
+		end
+	end
+
+	if paramv[1] == "toggle" then
+		town = resident.town
+		if not town then
+			return false, "You don't have a town!"
+		end
+
+		if not (town.members[player_name] and has_flag(resident.flags, towny.RESIDENT_MAYOR)) then
+			return false, "You don't own this town."
+		end
+
+		if paramv[2] == "open" then
+			town.flags = bit.bxor(town.flags, towny.TOWN_OPEN)
+			return true
 		end
 	end
 
@@ -596,6 +630,23 @@ function (player_name, params)
 				str = "You have no invites."
 			end
 			return true, str
+		end
+	end
+	if paramv[1] == "join" then
+		if resident.town then
+			return false, "You're already in a town!"
+		end
+		local town = towny.get_town_by_name(paramv[2])
+		if town then
+			if has_flag(town.flags, towny.TOWN_OPEN) then
+				town.members[resident.name] = resident
+				resident.town = town
+				return true, "You have joined the town of " .. town.name .. "!"
+			else
+				return false, "You have to be invited to this town."
+			end
+		else
+			return false, "There is no town named '" .. paramv[2] .. "'."
 		end
 	end
 

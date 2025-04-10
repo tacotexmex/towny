@@ -51,6 +51,9 @@ towny = {
 	-- resident bit flags
 	RESIDENT_MAYOR = 1,
 
+	-- town bit flags
+	TOWN_OPEN = 1, -- if residents can join a town without invites, off by default
+
 	-- claimblock class, always owned by a town. blocks
 	-- can only belong to 1 town. they can be unowned, but can only have 1
 	-- owner
@@ -79,6 +82,7 @@ towny = {
 		trusted = {}, -- key = resident name, value = resident
 		perms = 0, -- default perms for new blocks
 		invites = {}, -- resident, invites to towns
+		flags = 0, -- flags bit mask
 	},
 
 	-- resident class, can be townless, residents can only belong to 1

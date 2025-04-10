@@ -8,6 +8,7 @@ function towny.resident.new(player)
 
 	resident.name = player:get_player_name()
 	resident.nickname = resident.name -- can be changed later by player
+	resident.flags = 0
 
 	towny.residents[resident.name] = resident
 	
