@@ -331,8 +331,6 @@ function (player_name, params)
 		if paramv[2] == "yes" then
 			minetest.chat_send_all(("The town of %s has fallen!"):format(town.name))
 			resident.town:delete()
-			-- remove mayor flag
-			resident.flags = bit.band(resident.flags, bit.bnot(towny.RESIDENT_MAYOR))
 
 			return true, "You have successfully deleted your town."
 		end
@@ -460,12 +458,28 @@ function (player_name, params)
 		end
 
 		-- keep owned blocks
-		town.members[resident.name] = nil
-		local town_name = town.name
-		resident.town = nil
-		return true, "You have left the town of " .. town_name .. "."
+		local str = "You have left the town of " .. town.name .. "."
+		town:remove_resident(resident)
+		return true, str
 	end
 
+	if paramv[1] == "kick" then
+		local town = resident.town
+
+		if has_flag(resident.flags, towny.RESIDENT_MAYOR) then
+			if paramv[2] then
+				local member = town.members[paramv[2]]
+				if member then
+					town:remove_resident(member)
+					return true, "Kicked " .. member.name .. " from the town."
+				else
+					return false, "There is no player named '" .. paramv[2] .. "'."
+				end
+			end
+		else
+			return false, "Only mayors can kick residents."
+		end
+	end
 	return false
 end})
 
@@ -616,8 +630,7 @@ function (player_name, params)
 						return false, "You were not invited to this town."
 					end
 
-					town.members[player_name] = resident
-					resident.town = town
+					town:add_resident(resident)
 					town.invites[player_name] = nil
 					return true, "You have joined the town of " .. town.name .. "!"
 				else
@@ -661,8 +674,7 @@ function (player_name, params)
 		local town = towny.get_town_by_name(paramv[2])
 		if town then
 			if has_flag(town.flags, towny.TOWN_OPEN) then
-				town.members[resident.name] = resident
-				resident.town = town
+				town:add_resident(resident)
 				return true, "You have joined the town of " .. town.name .. "!"
 			else
 				return false, "You have to be invited to this town."

@@ -50,10 +50,21 @@ function towny.town.new_from_data(data)
 	return data
 end
 
+function towny.town:add_resident(resident)
+	self.members[resident.name] = resident
+	resident.town = self
+end
+local flags = towny.RESIDENT_MAYOR
+function towny.town:remove_resident(resident)
+	self.members[resident.name] = nil
+	resident.town = nil
+	resident.flags = bit.band(resident.flags, bit.bnot(flags))
+end
+
 function towny.town:delete()
 	towny.array_remove(towny.town_array, self.index)
 	for _, res in pairs(self.members) do
-		res.town = nil
+		self:remove_resident(res)
 	end
 	self = nil
 end
