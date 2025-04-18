@@ -12,6 +12,9 @@ minetest.register_privilege("townyadmin", {
 local function has_flag(bit_mask, flag)
 	return bit.band(bit_mask, flag) == flag
 end
+local function has_any_flags(bit_mask, flags)
+	return bit.band(bit_mask, flags) > 0
+end
 
 -- get parameter count `paramc`, and array of parameter strings `paramv`
 local function get_paramc_and_paramv(str)
@@ -204,7 +207,8 @@ function (player_name, params)
 		local str = ""
 		local i
 
-		local mayors_str = ""
+		local mayor_str = ""
+		local comayors_str = ""
 		local members_str = ""
 
 		str = str .. "Open: "
@@ -220,18 +224,21 @@ function (player_name, params)
 			members_str = members_str .. res.nickname .. " "
 
 			if has_flag(res.flags, towny.RESIDENT_MAYOR) then
-				mayors_str = mayors_str .. res.nickname .. " "
+				mayor_str = mayor_str .. res.nickname .. " "
+			end
+			if has_flag(res.flags, towny.RESIDENT_COMAYOR) then
+				comayors_str = comayors_str .. res.nickname .. " "
 			end
 		end
 
 		str = str .. town.name .. "\n"
-		str = str .. "Mayor: ["
-		str = str .. mayors_str .. "]\n"
-		str = str .. "Location: " .. town.pos:to_string() .. "\nMembers: ["
-		str = str .. members_str .. "]\n"
-		str = str .. "Claimblocks: " .. #town
+		str = str .. "Mayor: " .. mayor_str .. " \n"
+		str = str .. "Comayor(s): [" .. comayors_str .. "]\n"
+		str = str .. "Location: " .. town.pos:to_string() .. "\n"
+		str = str .. "Members: [" .. members_str .. "]\n"
+		str = str .. "Claimblocks: " .. #town .. "\n"
 
-		str = str .. "\nTown Permissions:\n"
+		str = str .. "Town Permissions:\n"
 		str = str .. create_perms_str(town.perms)
 
 		return true, str
@@ -344,7 +351,7 @@ function (player_name, params)
 			return false, "You don't have a town!"
 		end
 
-		if not (town.members[player_name] and has_flag(resident.flags, towny.RESIDENT_MAYOR)) then
+		if not (town.members[player_name] and has_any_flags(resident.flags, towny.RESIDENT_MAYOR + towny.RESIDENT_COMAYOR)) then
 			return false, "You don't own this town."
 		end
 
@@ -366,6 +373,9 @@ function (player_name, params)
 			end
 		end
 		if paramv[2] == "mayor" then
+			if has_flag(resident.flags, towny.RESIDENT_COMAYOR) then
+				return false, "You can't change the mayor as a comayor!"
+			end
 			if paramv[3] then
 				local new_mayor = towny.residents[paramv[3]]
 				if new_mayor then
@@ -390,7 +400,7 @@ function (player_name, params)
 			return false, "You don't have a town!"
 		end
 
-		if not (town.members[player_name] and has_flag(resident.flags, towny.RESIDENT_MAYOR)) then
+		if not (town.members[player_name] and has_any_flags(resident.flags, towny.RESIDENT_MAYOR + towny.RESIDENT_COMAYOR)) then
 			return false, "You don't own this town."
 		end
 
@@ -454,7 +464,7 @@ function (player_name, params)
 		end
 
 		if has_flag(resident.flags, towny.RESIDENT_MAYOR) then
-			return false, "Mayors can't leave their town, try giving the mayorship to another player or deleting the town."
+			return false, "The mayor can't leave their town, try giving the mayorship to another player or deleting the town."
 		end
 
 		-- keep owned blocks
@@ -466,20 +476,56 @@ function (player_name, params)
 	if paramv[1] == "kick" then
 		local town = resident.town
 
-		if has_flag(resident.flags, towny.RESIDENT_MAYOR) then
-			if paramv[2] then
-				local member = town.members[paramv[2]]
-				if member then
-					town:remove_resident(member)
-					return true, "Kicked " .. member.name .. " from the town."
-				else
-					return false, "There is no player named '" .. paramv[2] .. "'."
-				end
-			end
-		else
+		if not has_any_flags(resident.flags, towny.RESIDENT_MAYOR + towny.RESIDENT_COMAYOR) then
 			return false, "Only mayors can kick residents."
 		end
+
+		if paramv[2] then
+			local member = town.members[paramv[2]]
+			if member then
+				town:remove_resident(member)
+				return true, "Kicked " .. member.name .. " from the town."
+			else
+				return false, "There is no player named '" .. paramv[2] .. "'."
+			end
+		end
 	end
+	if paramv[1] == "rank" then
+		local town = resident.town
+
+		if not town then
+			return false, "You don't have a town!"
+		end
+
+		if not has_any_flags(resident.flags, towny.RESIDENT_MAYOR + towny.RESIDENT_COMAYOR) then
+			return false, "Only mayors or comayors can set ranks!"
+		end
+
+		-- paramv[2] is "add" or "remove"
+		if paramv[3] then
+			if paramv[3] == resident.name and has_flag(resident.flags, towny.RESIDENT_MAYOR) then
+				return false, "You are the mayor. There's no need to rank yourself!"
+			end
+
+			local res = town.members[paramv[3]]
+
+			if not res then
+				return false, paramv[3] .. " is not in your town."
+			end
+
+			if paramv[4] == "comayor" then
+				if paramv[2] == "add" then
+					res.flags = bit.bor(res.flags, towny.RESIDENT_COMAYOR)
+					return true
+				end
+				if paramv[2] == "remove" then
+					res.flags = bit.band(res.flags, bit.bnot(towny.RESIDENT_COMAYOR))
+					return true
+				end
+			end
+		end
+	end
+
 	return false
 end})
 
@@ -554,7 +600,7 @@ function (player_name, params)
 			return false, "There is no block here."
 		end
 
-		if not (block.owner == player_name or (block.town.members[player_name] and has_flag(towny.residents[player_name].flags, towny.RESIDENT_MAYOR))) then
+		if not (block.owner == player_name or (block.town.members[player_name] and has_any_flags(towny.residents[player_name].flags, towny.RESIDENT_MAYOR + towny.RESIDENT_COMAYOR))) then
 			return false, "You don't own this block or this town."
 		end
 

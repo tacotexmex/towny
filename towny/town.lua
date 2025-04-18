@@ -54,11 +54,10 @@ function towny.town:add_resident(resident)
 	self.members[resident.name] = resident
 	resident.town = self
 end
-local flags = towny.RESIDENT_MAYOR
 function towny.town:remove_resident(resident)
 	self.members[resident.name] = nil
 	resident.town = nil
-	resident.flags = bit.band(resident.flags, bit.bnot(flags))
+	resident.flags = 0
 end
 
 function towny.town:delete()

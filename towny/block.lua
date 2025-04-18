@@ -1,6 +1,9 @@
 local function has_flag(bit_mask, flag)
 	return bit.band(bit_mask, flag) == flag
 end
+local function has_any_flags(bit_mask, flags)
+	return bit.band(bit_mask, flags) > 0
+end
 
 -- block class constructor
 function towny.block.new(pos, town)
@@ -131,14 +134,14 @@ function towny.get_block_by_pos(pos)
 	return nil
 end
 
+local flags = towny.RESIDENT_MAYOR + towny.RESIDENT_COMAYOR
 local function is_violation(block, player, PERM)
 	local name = player:get_player_name()
 	local is_trusted = false
 	local is_member = false
 
-	if block.owner == name or (block.town.members[name] and has_flag(towny.residents[name].flags, towny.RESIDENT_MAYOR)) then
-		violation = false
-		return violation
+	if block.owner == name or (block.town.members[name] and has_any_flags(towny.residents[name].flags, flags)) then
+		return false
 	end
 
 	local trusted

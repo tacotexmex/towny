@@ -61,6 +61,7 @@ towny = {
 
 	-- resident bit flags
 	RESIDENT_MAYOR = 1,
+	RESIDENT_COMAYOR = 2,
 
 	-- town bit flags
 	TOWN_OPEN = 1, -- if residents can join a town without invites, off by default
