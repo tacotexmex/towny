@@ -221,13 +221,14 @@ function (player_name, params)
 		str = str .. "\n"
 
 		for _, res in pairs(town.members) do
-			members_str = members_str .. res.nickname .. " "
+			local display_name = res:get_display_name()
+			members_str = members_str .. display_name .. " "
 
 			if has_flag(res.flags, towny.RESIDENT_MAYOR) then
-				mayor_str = mayor_str .. res.nickname .. " "
+				mayor_str = mayor_str .. display_name .. " "
 			end
 			if has_flag(res.flags, towny.RESIDENT_COMAYOR) then
-				comayors_str = comayors_str .. res.nickname .. " "
+				comayors_str = comayors_str .. display_name .. " "
 			end
 		end
 
@@ -727,6 +728,17 @@ function (player_name, params)
 			end
 		else
 			return false, "There is no town named '" .. paramv[2] .. "'."
+		end
+	end
+
+	if paramv[1] == "set" then
+		if paramv[2] == "nickname" then
+			if paramv[3] then
+				resident.nickname = paramv[3]
+			else
+				resident.nickname = ""
+			end
+			return true
 		end
 	end
 
