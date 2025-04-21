@@ -135,10 +135,11 @@ function towny.get_block_by_pos(pos)
 end
 
 local flags = towny.RESIDENT_MAYOR + towny.RESIDENT_COMAYOR
-local function is_violation(block, player, PERM)
+local function is_violation(block, player, perm)
 	local name = player:get_player_name()
 	local is_trusted = false
 	local is_member = false
+	local perm_array = towny.perm_array
 
 	if block.owner == name or (block.town.members[name] and has_any_flags(towny.residents[name].flags, flags)) then
 		return false
@@ -152,22 +153,21 @@ local function is_violation(block, player, PERM)
 	end
 	if trusted[name] then
 		is_trusted = true
-		-- `.. PERM` is lazy
-		if has_flag(block.perms, towny["PERM_TRUSTED_" .. PERM]) then
+		if has_flag(block.perms, perm_array[towny.GROUP_TRUSTED][perm]) then
 			return false
 		end
 	end
 
 	if block.town.members[name] then
 		is_member = true
-		if has_flag(block.perms, towny["PERM_RESIDENT_" .. PERM]) then
+		if has_flag(block.perms, perm_array[towny.GROUP_RESIDENT][perm]) then
 			return false
 		end
 	end
 
 	-- TODO: more groups
 	if not (is_trusted or is_member) then
-		if has_flag(block.perms, towny["PERM_OUTSIDER_" .. PERM]) then
+		if has_flag(block.perms, perm_array[towny.GROUP_OUTSIDER][perm]) then
 			return false
 		end
 	end
@@ -187,7 +187,7 @@ function(itemstack, placer, pointed_thing)
 	local pos = minetest.get_pointed_thing_position(pointed_thing, true)
 	local block = towny.get_block_by_pos(pos)
 	if block then
-		if is_violation(block, placer, "PLACE") then
+		if is_violation(block, placer, towny.PERM_PLACE) then
 			return nil
 		end
 	end
@@ -202,7 +202,7 @@ end
 function(pos, player)
 	local block = towny.get_block_by_pos(pos)
 	if block then
-		return not is_violation(block, player, "DIG")
+		return not is_violation(block, player, towny.PERM_DIG)
 	end
 	return old_can_dig(pos, player)
 end
@@ -213,7 +213,7 @@ end
 function(pos, player)
 	local block = towny.get_block_by_pos(pos)
 	if block then
-		return not is_violation(block, player, "DIG")
+		return not is_violation(block, player, towny.PERM_DIG)
 	end
 	return true
 end

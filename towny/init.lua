@@ -26,38 +26,18 @@ towny = {
 		'towny_autosave_interval')) or 900,
 	setting_economy = false,
 
-	-- block permission bit flags
+	-- permission bit flags
 	-- groups are who can do things in a towny block,
 	-- perms are what they can do
-	
-	-- trusted group, trusted players for a town or block
-	PERM_TRUSTED_PLACE = 1, -- place nodes
-	PERM_TRUSTED_DIG = 2, -- remove nodes
-	-- = 4, -- open formspecs, use chests,
-	-- = 8, -- open doors, flip switches,
-	-- = 16, -- place boats, minecarts, use tools	
-	-- resident, members of the town
-	PERM_RESIDENT_PLACE = 32,
-	PERM_RESIDENT_DIG = 64,
-	-- 128,
-	-- 256,
-	-- 512,
-	-- TODO: nations
-	-- nation
-	-- 1024,
-	-- 2048
-	-- 4096
-	-- 8192
-	-- 16384
-	-- ally
-	-- 32768
-	-- 65536
-	-- 131072
-	-- 262144
-	-- 524288
-	-- outsider -- everyone else
-	PERM_OUTSIDER_PLACE = 1048576,
-	PERM_OUTSIDER_DIG = 2097152,
+	-- bit flags are assigned later
+
+	-- [group id, ex: `1`] = group name, ex: `"trusted"`
+	registered_groups = {},
+	-- [perm id, ex: `1`] = perm name, ex: `"place"`
+	registered_perms = {},
+	-- 2 dimensional array that stores perms.
+	-- perm_array[group id][perm id] = permission bit flag
+	perm_array = {},
 
 	-- resident bit flags
 	RESIDENT_MAYOR = 1,
@@ -70,7 +50,7 @@ towny = {
 	-- can only belong to 1 town. they can be unowned, but can only have 1
 	-- owner
 	block = {
-		perms = 0, -- stores perms for each group
+		perms = 0, -- stores perm bit flags
 		index = 0, -- index in town's `block_array`
 		name = "",
 		town = nil, -- town, pointer to owner town
@@ -114,10 +94,6 @@ towny = {
 	storage = minetest.get_mod_storage(),
 }
 
-towny.default_perms =
-	towny.PERM_TRUSTED_PLACE + towny.PERM_TRUSTED_DIG +
-	towny.PERM_RESIDENT_PLACE + towny.PERM_RESIDENT_DIG
-
 towny.block.__index = towny.block
 towny.town.__index = towny.town
 towny.resident.__index = towny.resident
@@ -138,8 +114,57 @@ function towny.get_player_pos(player)
         return pos
 end
 
+local perm_def = {NAME = "", name = ""}
+local rps = towny.registered_perms
+local rgs = towny.registered_groups
+
+function towny.register_perm(name)
+	rps[#rps + 1] = name
+end
+function towny.register_group(name)
+	rgs[#rgs + 1] = name
+end
+
+towny.register_group("trusted")
+towny.register_group("resident")
+-- TODO:
+-- nation
+-- ally
+towny.register_group("outsider")
+
+towny.register_perm("place")
+towny.register_perm("dig")
+-- TODO:
+-- formspec
+-- switch
+-- itemuse
+
+local bit_flag = 1
+local perm_array = towny.perm_array
+local i
+local j
+for i = 1, #rgs do
+	perm_array[i] = {}
+	towny["GROUP_" .. rgs[i]:upper()] = i
+
+	for j = 1, #rps do
+		towny["PERM_" .. rps[j]:upper()] = j
+
+		perm_array[i][j] = bit_flag
+
+		bit_flag = bit.lshift(bit_flag, 1)
+	end
+end
+
+towny.default_perms =
+	perm_array[towny.GROUP_TRUSTED][towny.PERM_PLACE] +
+	perm_array[towny.GROUP_TRUSTED][towny.PERM_DIG] +
+	perm_array[towny.GROUP_RESIDENT][towny.PERM_PLACE] +
+	perm_array[towny.GROUP_RESIDENT][towny.PERM_DIG]
+
 dofile(towny.modpath .. "/resident.lua")
 dofile(towny.modpath .. "/block.lua")
 dofile(towny.modpath .. "/town.lua")
 dofile(towny.modpath .. "/storage.lua")
 dofile(towny.modpath .. "/commands.lua")
+

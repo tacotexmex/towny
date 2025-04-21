@@ -101,83 +101,58 @@ function (player_name, params)
 	return false
 end})
 
--- `.. GROUP ..` is lazy
-local function process_group(GROUP, paramv, obj)
-	local PERM_GROUP_PLACE = "PERM_" .. GROUP .. "_PLACE"
-	local PERM_GROUP_DIG = "PERM_" .. GROUP .. "_DIG"
+local function process_group(group_id, paramv, obj)
+	local group = towny.perm_array[group_id]
+	local rps = towny.registered_perms
+	local all_group_perms = 0
+
+	for i = 1, #rps do
+		all_group_perms = all_group_perms + group[i]
+	end
 
 	if paramv[4] == "on" then
-		obj:add_perms(towny[PERM_GROUP_PLACE] + towny[PERM_GROUP_DIG])
+		obj:add_perms(all_group_perms)
 		return true
 	end
 	if paramv[4] == "off" then
-		obj:remove_perms(towny[PERM_GROUP_PLACE] + towny[PERM_GROUP_DIG])
+		obj:remove_perms(all_group_perms)
 		return true
 	end
 
-	if paramv[4] == "place" then
-		if paramv[5] == "on" then
-			obj:add_perms(towny[PERM_GROUP_PLACE])
-			return true
-		end
-		if paramv[5] == "off" then
-			obj:remove_perms(towny[PERM_GROUP_PLACE])
-			return true
-		end
-	end
-
-	if paramv[4] == "dig" then
-		if paramv[5] == "on" then
-			obj:add_perms(towny[PERM_GROUP_DIG])
-			return true
-		end
-		if paramv[5] == "off" then
-			obj:remove_perms(towny[PERM_GROUP_DIG])
-			return true
+	for i = 1, #rps do
+		if paramv[4] == rps[i] then
+			if paramv[5] == "on" then
+				obj:add_perms(group[i])
+				return true
+			end
+			if paramv[5] == "off" then
+				obj:remove_perms(group[i])
+				return true
+			end
 		end
 	end
 
 	return false
 end
 
+local function first_to_upper(str)
+    return (str:gsub("^%l", string.upper))
+end
+
 local function create_perms_str(perms)
 	local str = ""
-	str = str .. "\nTrusted:\n"
-	if has_flag(perms, towny.PERM_TRUSTED_PLACE) then
-		str = str .. "p"
-	else
-		str = str .. "-"
-	end
-	if has_flag(perms, towny.PERM_TRUSTED_DIG) then
-		str = str .. "d"
-	else
-		str = str .. "-"
-	end
 
-	str = str .. "\nResident:\n"
-	if has_flag(perms, towny.PERM_RESIDENT_PLACE) then
-		str = str .. "p"
-	else
-		str = str .. "-"
+	for i = 1, #towny.registered_groups do
+		str = str .. first_to_upper(towny.registered_groups[i]) .. "\n"
+		for j = 1, #towny.registered_perms do
+			if has_flag(perms, towny.perm_array[i][j]) then
+				str = str .. towny.registered_perms[j]:sub(1, 1)
+			else
+				str = str .. "-"
+			end
+		end
+		str = str .. "\n"
 	end
-	if has_flag(perms, towny.PERM_RESIDENT_DIG) then
-		str = str .. "d"
-	else
-		str = str .. "-"
-	end
-
-	str = str .. "\nOutsider:\n"
-	if has_flag(perms, towny.PERM_OUTSIDER_PLACE) then
-		str = str .. "p"
-	else
-		str = str .. "-"
-	end
-	if has_flag(perms, towny.PERM_OUTSIDER_DIG) then
-		str = str .. "d"
-	else
-		str = str .. "-"
-	end
-
 	return str
 end
 
@@ -357,19 +332,12 @@ function (player_name, params)
 		end
 
 		if paramv[2] == "perm" then
-			if paramv[3] == "trusted" then
-				if process_group("TRUSTED", paramv, town) then
-					return true
-				end
-			end
-			if paramv[3] == "resident" then
-				if process_group("RESIDENT", paramv, town) then
-					return true
-				end
-			end
-			if paramv[3] == "outsider" then
-				if process_group("OUTSIDER", paramv, town) then
-					return true
+			local rg = towny.registered_groups
+			for i = 1, #rg do
+				if paramv[3] == rg[i] then
+					if process_group(i, paramv, town) then
+						return true
+					end
 				end
 			end
 		end
@@ -606,19 +574,12 @@ function (player_name, params)
 		end
 
 		if paramv[2] == "perm" then
-			if paramv[3] == "trusted" then
-				if process_group("TRUSTED", paramv, block) then
-					return true
-				end
-			end
-			if paramv[3] == "resident" then
-				if process_group("RESIDENT", paramv, block) then
-					return true
-				end
-			end
-			if paramv[3] == "outsider" then
-				if process_group("OUTSIDER", paramv, block) then
-					return true
+			local rg = towny.registered_groups
+			for i = 1, #rg do
+				if paramv[3] == rg[i] then
+					if process_group(i, paramv, block) then
+						return true
+					end
 				end
 			end
 		end
