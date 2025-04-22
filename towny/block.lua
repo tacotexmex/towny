@@ -177,48 +177,87 @@ end
 
 -- WIP: i'm trying to implement plot groups and permissions
 minetest.register_on_mods_loaded(function()
-	for nodename, nodedef in pairs(minetest.registered_nodes) do
-		local old_on_place = nodedef.on_place
-		local old_can_dig = nodedef.can_dig
-		minetest.override_item(nodename, {
-			on_place = 
-function(itemstack, placer, pointed_thing)
+	for itemname, itemdef in pairs(minetest.registered_items) do
+
+	local old_on_place = itemdef.on_place
+	local old_can_dig = itemdef.can_dig
+	local old_on_rightclick = itemdef.on_rightclick
+	local on_place_func = nil
+	local can_dig_func = nil
+	local on_rightclick_func = nil
 	
-	local pos = minetest.get_pointed_thing_position(pointed_thing, true)
-	local block = towny.get_block_by_pos(pos)
-	if block then
-		if is_violation(block, placer, towny.PERM_PLACE) then
+	if old_on_place then
+	on_place_func = function(itemstack, placer, pointed_thing)
+
+		local pos = minetest.get_pointed_thing_position(pointed_thing, true)
+		local block = towny.get_block_by_pos(pos)
+		if block then
+			if is_violation(block, placer, towny.PERM_PLACE) then
+
+			-- copied from builtin/game/item.lua, luanti 5.11.0
+			-- Call on_rightclick if the pointed node defines it
+			if pointed_thing.type == "node" and placer and
+					not placer:get_player_control().sneak then
+				local n = core.get_node(pointed_thing.under)
+				local nn = n.name
+				if core.registered_nodes[nn] and core.registered_nodes[nn].on_rightclick then
+					return core.registered_nodes[nn].on_rightclick(pointed_thing.under, n,
+							placer, itemstack, pointed_thing) or itemstack, nil
+				end
+			end
+
 			return nil
+			end
 		end
+
+		return old_on_place(itemstack, placer, pointed_thing)
+	end
 	end
 
-	return old_on_place(itemstack, placer, pointed_thing)
-end
-
-		})
-		if old_can_dig then
-			minetest.override_item(nodename, {
-				can_dig =
-function(pos, player)
-	local block = towny.get_block_by_pos(pos)
-	if block then
-		return not is_violation(block, player, towny.PERM_DIG)
-	end
-	return old_can_dig(pos, player)
-end
-			})
-		else
-			minetest.override_item(nodename, {
-				can_dig =
-function(pos, player)
-	local block = towny.get_block_by_pos(pos)
-	if block then
-		return not is_violation(block, player, towny.PERM_DIG)
-	end
-	return true
-end
-			})
+	if old_can_dig then
+	can_dig_func = function(pos, player)
+		local block = towny.get_block_by_pos(pos)
+		if block then
+			if is_violation(block, player, towny.PERM_DIG) then
+				return false
+			end
 		end
+		return old_can_dig(pos, player)
+	end
+	else
+	can_dig_func = function(pos, player)
+		local block = towny.get_block_by_pos(pos)
+		if block then
+			if is_violation(block, player, towny.PERM_DIG) then
+				return false
+			end
+		end
+		return true
+	end
+	end
+
+	if old_on_rightclick then
+	on_rightclick_func = function(pos, node, clicker, itemstack, pointed_thing)
+		-- pointed_thing can be nil according to api?
+		if pointed_thing == nil then return nil end
+
+		local nodepos = minetest.get_pointed_thing_position(pointed_thing)
+		local block = towny.get_block_by_pos(nodepos)
+		if block then
+			if is_violation(block, clicker, towny.PERM_SWITCH) then
+				return nil
+			end
+		end
+		return old_on_rightclick(pos, node, clicker, itemstack, pointed_thing)
+	end
+	end
+
+	minetest.override_item(itemname, {
+
+	on_place = on_place_func,
+	can_dig = can_dig_func,
+	on_rightclick = on_rightclick_func,
+	})
 	end
 end)
 

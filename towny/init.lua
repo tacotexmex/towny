@@ -134,9 +134,8 @@ towny.register_group("outsider")
 
 towny.register_perm("place")
 towny.register_perm("dig")
+towny.register_perm("switch")
 -- TODO:
--- formspec
--- switch
 -- itemuse
 
 local bit_flag = 1
@@ -159,8 +158,10 @@ end
 towny.default_perms =
 	perm_array[towny.GROUP_TRUSTED][towny.PERM_PLACE] +
 	perm_array[towny.GROUP_TRUSTED][towny.PERM_DIG] +
+	perm_array[towny.GROUP_TRUSTED][towny.PERM_SWITCH] +
 	perm_array[towny.GROUP_RESIDENT][towny.PERM_PLACE] +
-	perm_array[towny.GROUP_RESIDENT][towny.PERM_DIG]
+	perm_array[towny.GROUP_RESIDENT][towny.PERM_DIG] +
+	perm_array[towny.GROUP_RESIDENT][towny.PERM_SWITCH]
 
 dofile(towny.modpath .. "/resident.lua")
 dofile(towny.modpath .. "/block.lua")
