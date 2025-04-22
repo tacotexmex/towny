@@ -127,9 +127,10 @@ end
 
 towny.register_group("trusted")
 towny.register_group("resident")
--- TODO:
--- nation
--- ally
+-- these do nothing right now
+towny.register_group("nation")
+towny.register_group("ally")
+
 towny.register_group("outsider")
 
 towny.register_perm("place")
@@ -158,9 +159,11 @@ towny.default_perms =
 	perm_array[towny.GROUP_TRUSTED][towny.PERM_PLACE] +
 	perm_array[towny.GROUP_TRUSTED][towny.PERM_DIG] +
 	perm_array[towny.GROUP_TRUSTED][towny.PERM_SWITCH] +
+	perm_array[towny.GROUP_TRUSTED][towny.PERM_USE] +
 	perm_array[towny.GROUP_RESIDENT][towny.PERM_PLACE] +
 	perm_array[towny.GROUP_RESIDENT][towny.PERM_DIG] +
-	perm_array[towny.GROUP_RESIDENT][towny.PERM_SWITCH]
+	perm_array[towny.GROUP_RESIDENT][towny.PERM_SWITCH] +
+	perm_array[towny.GROUP_RESIDENT][towny.PERM_USE]
 
 dofile(towny.modpath .. "/resident.lua")
 dofile(towny.modpath .. "/block.lua")
