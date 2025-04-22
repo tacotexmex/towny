@@ -135,6 +135,7 @@ function towny.get_block_by_pos(pos)
 end
 
 local flags = towny.RESIDENT_MAYOR + towny.RESIDENT_COMAYOR
+-- TODO: report protection violation
 local function is_violation(block, player, perm)
 	local name = player:get_player_name()
 	local is_trusted = false
@@ -180,19 +181,36 @@ minetest.register_on_mods_loaded(function()
 	for itemname, itemdef in pairs(minetest.registered_items) do
 
 	local old_on_place = itemdef.on_place
-	local old_can_dig = itemdef.can_dig
+	local old_on_dig = itemdef.on_dig
 	local old_on_rightclick = itemdef.on_rightclick
+	local old_on_use = itemdef.on_use
+	-- this function seems to be rarely defined to do something
+	local old_on_secondary_use = itemdef.on_secondary_use
+
 	local on_place_func = nil
-	local can_dig_func = nil
+	local on_dig_func = nil
 	local on_rightclick_func = nil
+	local on_use_func = nil
+	local old_on_secondary_use = nil
+
+	local place_perm
+
+	-- if item is node
+	if itemdef.drawtype then
+		place_perm = towny.PERM_PLACE
+	-- if item is tool
+	else
+		place_perm = towny.PERM_USE
+	end
 	
 	if old_on_place then
 	on_place_func = function(itemstack, placer, pointed_thing)
 
+		if pointed_thing.type == "node" then
 		local pos = minetest.get_pointed_thing_position(pointed_thing, true)
 		local block = towny.get_block_by_pos(pos)
 		if block then
-			if is_violation(block, placer, towny.PERM_PLACE) then
+			if is_violation(block, placer, place_perm) then
 
 			-- copied from builtin/game/item.lua, luanti 5.11.0
 			-- Call on_rightclick if the pointed node defines it
@@ -209,37 +227,28 @@ minetest.register_on_mods_loaded(function()
 			return nil
 			end
 		end
+		end
 
 		return old_on_place(itemstack, placer, pointed_thing)
 	end
 	end
 
-	if old_can_dig then
-	can_dig_func = function(pos, player)
+	if old_on_dig then
+	on_dig_func = function(pos, node, digger)
 		local block = towny.get_block_by_pos(pos)
 		if block then
-			if is_violation(block, player, towny.PERM_DIG) then
+			if is_violation(block, digger, towny.PERM_DIG) then
 				return false
 			end
 		end
-		return old_can_dig(pos, player)
-	end
-	else
-	can_dig_func = function(pos, player)
-		local block = towny.get_block_by_pos(pos)
-		if block then
-			if is_violation(block, player, towny.PERM_DIG) then
-				return false
-			end
-		end
-		return true
+		return old_on_dig(pos, node, digger)
 	end
 	end
 
 	if old_on_rightclick then
 	on_rightclick_func = function(pos, node, clicker, itemstack, pointed_thing)
 		-- pointed_thing can be nil according to api?
-		if pointed_thing == nil then return nil end
+		if pointed_thing ~= nil and pointed_thing.type == "node" then
 
 		local nodepos = minetest.get_pointed_thing_position(pointed_thing)
 		local block = towny.get_block_by_pos(nodepos)
@@ -248,15 +257,47 @@ minetest.register_on_mods_loaded(function()
 				return nil
 			end
 		end
+		end
 		return old_on_rightclick(pos, node, clicker, itemstack, pointed_thing)
+	end
+	end
+
+	if old_on_use then
+	on_use_func = function(itemstack, user, pointed_thing)
+		if pointed_thing.type == "node" then
+		local pos = minetest.get_pointed_thing_position(pointed_thing, false)
+		local block = towny.get_block_by_pos(pos)
+		if block then
+			if is_violation(block, user, towny.PERM_USE) then
+				return nil
+			end
+		end
+		end
+		return old_on_use(itemstack, user, pointed_thing)
+	end
+	end
+	if old_on_secondary_use then
+	on_secondary_use_func = function(itemstack, user, pointed_thing)
+		if pointed_thing.type == "node" then
+		local pos = minetest.get_pointed_thing_position(pointed_thing, false)
+		local block = towny.get_block_by_pos(pos)
+		if block then
+			if is_violation(block, user, towny.PERM_USE) then
+				return nil
+			end
+		end
+		end
+		return old_on_secondary_use(itemstack, user, pointed_thing)
 	end
 	end
 
 	minetest.override_item(itemname, {
 
 	on_place = on_place_func,
-	can_dig = can_dig_func,
+	on_dig = on_dig_func,
 	on_rightclick = on_rightclick_func,
+	on_use = on_use_func,
+	on_secondary_use = on_secondary_use_func,
 	})
 	end
 end)

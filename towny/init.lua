@@ -135,8 +135,7 @@ towny.register_group("outsider")
 towny.register_perm("place")
 towny.register_perm("dig")
 towny.register_perm("switch")
--- TODO:
--- itemuse
+towny.register_perm("use")
 
 local bit_flag = 1
 local perm_array = towny.perm_array
