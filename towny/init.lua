@@ -69,6 +69,8 @@ towny = {
 		name = "",
 		members = {}, -- resident table, key = name
 		pos = {}, -- vector, for spawning (teleporting)
+		look_vertical = 0, -- for spawning
+		look_horizontal = 0,
 		trusted = {}, -- key = resident name, value = resident
 		perms = 0, -- default perms for new blocks
 		invites = {}, -- resident, invites to towns

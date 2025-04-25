@@ -246,6 +246,17 @@ function (player_name, params)
 	end
 
 	if paramv[1] == "show" then
+		local town
+		if paramv[2] then
+			town = towny.get_town_by_name(paramv[2])
+			if town then
+				town:visualize(resident.name)
+				return true
+			else
+				return true, table.concat({"There is no town named '", paramv[2], "'."})
+			end
+		end
+
 		if not resident.town then
 			return false, "You have no town to show."
 		end
@@ -265,7 +276,7 @@ function (player_name, params)
 
 		local block = towny.block.new(player_pos, resident.town)
 		
-		block:visualize()
+		block:visualize(player_name)
 		
 		return true, table.concat({"Successfully claimed block ", block.blockpos:to_string(), "."})
 	end
@@ -379,6 +390,48 @@ function (player_name, params)
 				return true
 			end
 		end
+		if paramv[2] == "spawn" then
+			local pos = player:get_pos():copy()
+			local block = towny.get_block_by_pos(pos)
+			if not block or not has_flag(block.flags, towny.BLOCK_TOWN_CENTER) then
+				return false, "You can't set your town spawn outside your homeblock."
+			end
+			if block.town ~= resident.town then
+				return false, "This isn't your town!"
+			end
+
+			town.pos = pos
+			town.look_vertical = player:get_look_vertical()
+			town.look_horizontal = player:get_look_horizontal()
+			return true
+		end
+		if paramv[2] == "homeblock" then
+
+			local pos = player:get_pos():copy()
+			local block = towny.get_block_by_pos(pos)
+			if not block then
+				return false, "There is no block here."
+			end
+			if block.town ~= resident.town then
+				return false, "This isn't your town!"
+			end
+
+			local town = block.town
+
+			for i = 1, #town do
+				if has_flag(town[i].flags, towny.BLOCK_TOWN_CENTER) then
+					town[i].flags = bit.band(town[i].flags, bit.bnot(towny.BLOCK_TOWN_CENTER))
+					break
+				end
+			end
+
+			block.flags = bit.bor(block.flags, towny.BLOCK_TOWN_CENTER)
+			town.pos = pos
+			town.look_vertical = player:get_look_vertical()
+			town.look_horizontal = player:get_look_horizontal()
+			return true
+		end
+
 	end
 
 	if paramv[1] == "toggle" then
@@ -409,8 +462,7 @@ function (player_name, params)
 		if paramv[2] == "sent" then
 			local str = {}
 			for _, res in pairs(town.invites) do
-				str[#str + 1] = "Resident "
-				str[#str + 1] = res.name
+				str[#str + 1] = table.concat({"Resident ", res.name})
 			end
 			if #str == 0 then
 				str = {"You sent no invites."}
@@ -519,6 +571,35 @@ function (player_name, params)
 		end
 	end
 
+	if paramv[1] == "here" then
+		local block = towny.get_block_by_pos(player_pos)
+		if block then
+			return true, create_town_info_str(block.town)
+		else
+			return true, "There is no town here."
+		end
+	end
+
+	if paramv[1] == "spawn" then
+		local town = resident.town
+		if not town then
+			return false, "You don't have a town!"
+		end
+
+		player:set_pos(town.pos)
+		player:set_look_vertical(town.look_vertical)
+		player:set_look_horizontal(town.look_horizontal)
+		return true
+	end
+
+	-- always have this code last
+	local town = towny.get_town_by_name(paramv[1])
+	if town then
+		return true, create_town_info_str(town)
+	else
+		return false, table.concat({"There's no town named '", paramv[1], "'."})
+	end
+
 	return false
 end})
 
@@ -562,7 +643,7 @@ function (player_name, params)
 		return true, table.concat(str)
 	end
 
-	if paramv[1] == "trusted" then
+	if paramv[1] == "trust" then
 		local block = towny.get_block_by_pos(player_pos)
 		if not block then
 			return false, "There is no block here."

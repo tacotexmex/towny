@@ -26,6 +26,8 @@ function towny.town.new(player, town_name)
 	
 	-- teleport pos
 	town.pos = minetest_player_pos:copy()
+	town.look_vertical = player:get_look_vertical()
+	town.look_horizontal = player:get_look_horizontal()
 	town.name = town_name
 
 	town.members[res.name] = res
