@@ -140,20 +140,77 @@ local function first_to_upper(str)
 end
 
 local function create_perms_str(perms)
-	local str = ""
+	local str = {}
 
 	for i = 1, #towny.registered_groups do
-		str = str .. first_to_upper(towny.registered_groups[i]) .. "\n"
+		str[#str + 1] = first_to_upper(towny.registered_groups[i])
+		str[#str + 1] = "\n"
 		for j = 1, #towny.registered_perms do
 			if has_flag(perms, towny.perm_array[i][j]) then
-				str = str .. towny.registered_perms[j]:sub(1, 1)
+				str[#str + 1] = towny.registered_perms[j]:sub(1, 1)
 			else
-				str = str .. "-"
+				str[#str + 1] = "-"
 			end
 		end
-		str = str .. "\n"
+		str[#str + 1] = "\n"
 	end
-	return str
+	return table.concat(str)
+end
+
+local function create_town_info_str(town)
+	local str = {}
+
+	local mayor_str = ""
+	local comayors_str = {}
+	local members_str = {}
+
+	str[#str + 1] = town.name
+	str[#str + 1] = "\n"
+
+	for fname, fvalue in pairs(towny.registered_town_flags) do
+		str[#str + 1] = first_to_upper(fname) 
+		str[#str + 1] = ": "
+		if has_flag(town.flags, fvalue) then
+			str[#str + 1] = "true"
+		else
+			str[#str + 1] = "false"
+		end
+		str[#str + 1] = ", "
+	end
+	str[#str + 1] = "\n"
+
+	for _, res in pairs(town.members) do
+		local display_name = res:get_display_name()
+		members_str[#members_str + 1] = display_name
+
+		if has_flag(res.flags, towny.RESIDENT_MAYOR) then
+			mayor_str = display_name
+		end
+		if has_flag(res.flags, towny.RESIDENT_COMAYOR) then
+			comayors_str[#comayors_str + 1] = display_name
+		end
+	end
+
+	str[#str + 1] = "Mayor: "
+	str[#str + 1] = mayor_str
+	str[#str + 1] = "\n"
+	str[#str + 1] = "Comayor(s): ["
+	str[#str + 1] = table.concat(comayors_str, " ")
+	str[#str + 1] = "]\n"
+	str[#str + 1] = "Location: "
+	str[#str + 1] = town.pos:to_string()
+	str[#str + 1] = "\n"
+	str[#str + 1] = "Members: ["
+	str[#str + 1] = table.concat(members_str, " ")
+	str[#str + 1] = "]\n"
+	str[#str + 1] = "Claimblocks: "
+	str[#str + 1] = #town
+	str[#str + 1] = "\n"
+
+	str[#str + 1] = "Town Permissions:\n"
+	str[#str + 1] = create_perms_str(town.perms)
+
+	return table.concat(str)
 end
 
 minetest.register_chatcommand("town", {
@@ -179,47 +236,7 @@ function (player_name, params)
 			return false, "You are not currently in a town."
 		end
 
-		local str = ""
-
-		local mayor_str = ""
-		local comayors_str = ""
-		local members_str = ""
-
-		str = str .. town.name .. "\n"
-
-		for fname, fvalue in pairs(towny.registered_town_flags) do
-			str = str .. first_to_upper(fname) .. ": "
-			if has_flag(town.flags, fvalue) then
-				str = str .. "true"
-			else
-				str = str .. "false"
-			end
-			str = str .. ", "
-		end
-		str = str .. "\n"
-
-		for _, res in pairs(town.members) do
-			local display_name = res:get_display_name()
-			members_str = members_str .. display_name .. " "
-
-			if has_flag(res.flags, towny.RESIDENT_MAYOR) then
-				mayor_str = mayor_str .. display_name .. " "
-			end
-			if has_flag(res.flags, towny.RESIDENT_COMAYOR) then
-				comayors_str = comayors_str .. display_name .. " "
-			end
-		end
-
-		str = str .. "Mayor: " .. mayor_str .. " \n"
-		str = str .. "Comayor(s): [" .. comayors_str .. "]\n"
-		str = str .. "Location: " .. town.pos:to_string() .. "\n"
-		str = str .. "Members: [" .. members_str .. "]\n"
-		str = str .. "Claimblocks: " .. #town .. "\n"
-
-		str = str .. "Town Permissions:\n"
-		str = str .. create_perms_str(town.perms)
-
-		return true, str
+		return true, create_town_info_str(town)
 	end
 
 
@@ -250,8 +267,7 @@ function (player_name, params)
 		
 		block:visualize()
 		
-		return true, 
-			"Successfully claimed block " .. block.blockpos:to_string() .. "."
+		return true, table.concat({"Successfully claimed block ", block.blockpos:to_string(), "."})
 	end
 
 	if paramv[1] == "unclaim" then
@@ -269,7 +285,7 @@ function (player_name, params)
 			return false, "You can not unclaim your town center! Try /town delete or move your town center."
 		end
 
-		local str = "Unclaimed block " .. block.blockpos:to_string() .. "."
+		local str = table.concat({"Unclaimed block ", block.blockpos:to_string(), "."})
 		
 		block:delete()
 
@@ -289,7 +305,7 @@ function (player_name, params)
 			end
 
 			if towny.get_town_by_name(paramv[2]) then
-				return false, "There's already a town named '" .. paramv[2] .. "'."
+				return false, table.concat({"There's already a town named '", paramv[2], "'."})
 			end
 
 			local town = towny.town.new(player, paramv[2])
@@ -357,7 +373,7 @@ function (player_name, params)
 					new_mayor.flags = bit.bor(new_mayor.flags, towny.RESIDENT_MAYOR)
 					return true
 				else
-					return false, "There is no player named '" .. paramv[3] .. "'."
+					return false, table.concat({"There is no player named '", paramv[3], "'."})
 				end
 			else
 				return true
@@ -391,22 +407,23 @@ function (player_name, params)
 		end
 
 		if paramv[2] == "sent" then
-			local str = ""
+			local str = {}
 			for _, res in pairs(town.invites) do
-				str = str .. "Resident " .. res.name .. ", "
+				str[#str + 1] = "Resident "
+				str[#str + 1] = res.name
 			end
-			if str == "" then
-				str = "You sent no invites."
+			if #str == 0 then
+				str = {"You sent no invites."}
 			end
 
-			return true, str
+			return true, table.concat(str, ", ")
 		end
 
 		if paramv[2] == "revoke" then
 			if paramv[3] then
 				if town.invites[paramv[3]] then
 					town.invites[paramv[3]] = nil
-					return true, "Invite to " .. paramv[3] .. "revoked."
+					return true, table.concat({"Invite to ", paramv[3], "revoked."})
 				else
 					return false, "You did not invite this player or this player does not exist."
 				end
@@ -421,13 +438,13 @@ function (player_name, params)
 				return false, invited_res.name .. " is already in a town!"
 			end
 			if town.invites[invited_res.name] then
-				return false, "You have already invited " .. invited_res.name .. "!"
+				return false, table.concat({"You have already invited ", invited_res.name, "!"})
 			end
 
 			town.invites[invited_res.name] = invited_res
-			return true, "Sent invite to " .. invited_res.name .. "."
+			return true, table.concat({"Sent invite to ", invited_res.name, "."})
 		else
-			return false, "There is no player named '" .. paramv[2] .. "'."
+			return false, table.concat({"There is no player named '", paramv[2], "'."})
 		end
 	end
 
@@ -442,7 +459,7 @@ function (player_name, params)
 		end
 
 		-- keep owned blocks
-		local str = "You have left the town of " .. town.name .. "."
+		local str = table.concat({"You have left the town of ", town.name, "."})
 		town:remove_resident(resident)
 		return true, str
 	end
@@ -458,9 +475,9 @@ function (player_name, params)
 			local member = town.members[paramv[2]]
 			if member then
 				town:remove_resident(member)
-				return true, "Kicked " .. member.name .. " from the town."
+				return true, table.concat({"Kicked " .. member.name, " from the town."})
 			else
-				return false, "There is no player named '" .. paramv[2] .. "'."
+				return false, table.concat({"There is no player named '", paramv[2], "'."})
 			end
 		end
 	end
@@ -527,18 +544,22 @@ function (player_name, params)
 		if not block then
 			return false, "There is no block here."
 		end
-		local str = ""
-		str = str .. "Owner: " .. block.owner .. "\n"
-		str = str .. "Trusted Players: "
+		local str = {}
+		str[#str + 1] = "Owner: "
+		str[#str + 1] = block.owner
+		str[#str + 1] = "\n"
+		str[#str + 1] = "Trusted Players: ["
+		local trusted_str = {}
 		for name, _ in pairs(block.trusted) do
-			str = str .. name .. " "
+			trusted_str[#trusted_str + 1] = name
 		end
-		str = str .. "\n"
+		str[#str + 1] = table.concat(trusted_str, " ")
+		str[#str + 1] = "]\n"
 
-		str = str .. "Block permissions:\n"
-		str = str .. create_perms_str(block.perms)
+		str[#str + 1] = "Block permissions:\n"
+		str[#str + 1] = create_perms_str(block.perms)
 
-		return true, str
+		return true, table.concat(str)
 	end
 
 	if paramv[1] == "trusted" then
@@ -553,7 +574,7 @@ function (player_name, params)
 					block.trusted[res.name] = res
 					return true
 				else
-					return false, "There is no player named '" .. paramv[3] .. "'."
+					return false, table.concat({"There is no player named '", paramv[3], "'."})
 				end
 			end
 		end
@@ -564,7 +585,7 @@ function (player_name, params)
 					block.trusted[res.name] = nil
 					return true
 				else
-					return false, "'" .. paramv[3] .. "' is not on the trusted list."
+					return false, table.concat({"'", paramv[3], "' is not on the trusted list."})
 				end
 			end
 		end
@@ -597,7 +618,7 @@ function (player_name, params)
 					block.owner = res.name
 					return true
 				else
-					return false, "There is no player named '" .. paramv[3] .. "'."
+					return false, table.concat({"There is no player named '", paramv[3], "'."})
 				end
 			else
 				block.owner = ""
@@ -647,9 +668,9 @@ function (player_name, params)
 
 					town:add_resident(resident)
 					town.invites[player_name] = nil
-					return true, "You have joined the town of " .. town.name .. "!"
+					return true, table.concat({"You have joined the town of ", town.name, "!"})
 				else
-					return false, "There is no town named '" .. paramv[3] .. "'."
+					return false, table.concat({"There is no town named '", paramv[3], "'."})
 				end
 			end
 		end
@@ -664,22 +685,22 @@ function (player_name, params)
 					town.invites[player_name] = nil
 					return true, "You have denied the invite."
 				else
-					return false, "There is no town named '" .. paramv[3] .. "'."
+					return false, table.concat({"There is no town named '", paramv[3], "'."})
 				end
 			end
 		end
 		if paramv[2] == "list" then
-			local str = ""
+			local str = {}
 			for i = 1, #towny.town_array do
 				local town = towny.town_array[i]
 				if town.invites[player_name] then
-					str = str .. "The town of " .. town.name .. ", "
+					str[#str + 1] = table.concat({"The town of ", town.name})
 				end
 			end
-			if str == "" then
-				str = "You have no invites."
+			if #str == 0 then
+				str = {"You have no invites."}
 			end
-			return true, str
+			return true, table.concat(str, ", ")
 		end
 	end
 	if paramv[1] == "join" then
@@ -690,12 +711,12 @@ function (player_name, params)
 		if town then
 			if has_flag(town.flags, towny.TOWN_OPEN) then
 				town:add_resident(resident)
-				return true, "You have joined the town of " .. town.name .. "!"
+				return true, table.concat({"You have joined the town of ", town.name, "!"})
 			else
 				return false, "You have to be invited to this town."
 			end
 		else
-			return false, "There is no town named '" .. paramv[2] .. "'."
+			return false, table.concat({"There is no town named '", paramv[2], "'."})
 		end
 	end
 
