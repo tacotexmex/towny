@@ -22,7 +22,7 @@ function towny.town.new(player, town_name)
 	town.index = #town_array
 	
 	local block = towny.block.new(towny_player_pos, town)
-	block.is_town_center = true
+	block.flags = bit.bor(block.flags, towny.BLOCK_TOWN_CENTER)
 	
 	-- teleport pos
 	town.pos = minetest_player_pos:copy()

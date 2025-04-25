@@ -180,19 +180,22 @@ function (player_name, params)
 		end
 
 		local str = ""
-		local i
 
 		local mayor_str = ""
 		local comayors_str = ""
 		local members_str = ""
 
-		str = str .. "Open: "
-		if has_flag(town.flags, towny.TOWN_OPEN) then
-			str = str .. "true"
-		else
-			str = str .. "false"
+		str = str .. town.name .. "\n"
+
+		for fname, fvalue in pairs(towny.registered_town_flags) do
+			str = str .. first_to_upper(fname) .. ": "
+			if has_flag(town.flags, fvalue) then
+				str = str .. "true"
+			else
+				str = str .. "false"
+			end
+			str = str .. ", "
 		end
-		str = str .. ", "
 		str = str .. "\n"
 
 		for _, res in pairs(town.members) do
@@ -207,7 +210,6 @@ function (player_name, params)
 			end
 		end
 
-		str = str .. town.name .. "\n"
 		str = str .. "Mayor: " .. mayor_str .. " \n"
 		str = str .. "Comayor(s): [" .. comayors_str .. "]\n"
 		str = str .. "Location: " .. town.pos:to_string() .. "\n"
@@ -263,7 +265,7 @@ function (player_name, params)
 			return false, "This area is not claimed."
 		end
 
-		if block.is_town_center then
+		if has_flag(block.flags, towny.BLOCK_TOWN_CENTER) then
 			return false, "You can not unclaim your town center! Try /town delete or move your town center."
 		end
 
@@ -373,9 +375,12 @@ function (player_name, params)
 			return false, "You don't own this town."
 		end
 
-		if paramv[2] == "open" then
-			town.flags = bit.bxor(town.flags, towny.TOWN_OPEN)
-			return true
+		if paramv[2] then
+			local flag = towny.registered_town_flags[paramv[2]]
+			if flag then
+				town.flags = bit.bxor(town.flags, flag)
+				return true
+			end
 		end
 	end
 
@@ -482,14 +487,16 @@ function (player_name, params)
 				return false, paramv[3] .. " is not in your town."
 			end
 
-			if paramv[4] == "comayor" then
+			if paramv[4] then
+				local flag = towny.registered_resident_flags[paramv[4]]
+				if flag then
 				if paramv[2] == "add" then
-					res.flags = bit.bor(res.flags, towny.RESIDENT_COMAYOR)
+					res.flags = bit.bor(res.flags, flag)
+					return true
+				elseif paramv[2] == "remove" then
+					res.flags = bit.band(res.flags, bit.bnot(flag))
 					return true
 				end
-				if paramv[2] == "remove" then
-					res.flags = bit.band(res.flags, bit.bnot(towny.RESIDENT_COMAYOR))
-					return true
 				end
 			end
 		end

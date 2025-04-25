@@ -39,12 +39,10 @@ towny = {
 	-- perm_array[group id][perm id] = permission bit flag
 	perm_array = {},
 
-	-- resident bit flags
-	RESIDENT_MAYOR = 1,
-	RESIDENT_COMAYOR = 2,
-
-	-- town bit flags
-	TOWN_OPEN = 1, -- if residents can join a town without invites, off by default
+	-- bit flags, key = name, value = flag
+	registered_resident_flags = {},
+	registered_block_flags = {},
+	registered_town_flags = {},
 
 	-- claimblock class, always owned by a town. blocks
 	-- can only belong to 1 town. they can be unowned, but can only have 1
@@ -54,14 +52,14 @@ towny = {
 		index = 0, -- index in town's `block_array`
 		name = "",
 		town = nil, -- town, pointer to owner town
-		is_town_center = false,
 		blockpos = {}, -- vector, block position
 		pos_min = {}, -- vector, min pos
 		owner = "", -- player who owns the block. all blocks start unowned
 		trusted = {}, -- key = resident name, value = resident
+		flags = 0, -- flags bit mask
 	},
 
-	-- TODO: plots
+	-- TODO: nations (in separate mod)
 	
 	-- Town class, can be nationless, can only belong to 1 nation
 	town = {
@@ -118,26 +116,45 @@ local perm_def = {NAME = "", name = ""}
 local rps = towny.registered_perms
 local rgs = towny.registered_groups
 
-function towny.register_perm(name)
+local function add_perm(name)
 	rps[#rps + 1] = name
 end
-function towny.register_group(name)
+local function add_group(name)
 	rgs[#rgs + 1] = name
 end
 
-towny.register_group("trusted")
-towny.register_group("resident")
+-- hidden: bool,
+-- if this flag gets registered in towny.registered_*class*_flags
+function towny.register_flag(class, name, value, hidden)
+	if not hidden then
+		local rcfs = towny[table.concat({"registered_", class, "_flags"})]
+		rcfs[name] = value
+	print(rcfs[name])
+	end
+	towny[table.concat({class:upper(), "_", name:upper()})] = value
+end
+
+add_group("trusted")
+add_group("resident")
 -- these do nothing right now
-towny.register_group("nation")
-towny.register_group("ally")
+add_group("nation")
+add_group("ally")
+--
+add_group("outsider")
 
-towny.register_group("outsider")
+add_perm("place")
+add_perm("dig")
+add_perm("switch")
+add_perm("use")
 
-towny.register_perm("place")
-towny.register_perm("dig")
-towny.register_perm("switch")
-towny.register_perm("use")
+towny.register_flag("resident", "mayor", 1, true)
+towny.register_flag("resident", "comayor", 2)
 
+towny.register_flag("block", "town_center", 1)
+
+towny.register_flag("town", "open", 1)
+
+-- initialize groups and perms
 local bit_flag = 1
 local perm_array = towny.perm_array
 local i
