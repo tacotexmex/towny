@@ -292,8 +292,8 @@ function (player_name, params)
 			return false, "This area is not claimed."
 		end
 
-		if has_flag(block.flags, towny.BLOCK_TOWN_CENTER) then
-			return false, "You can not unclaim your town center! Try /town delete or move your town center."
+		if has_flag(block.flags, towny.BLOCK_HOMEBLOCK) then
+			return false, "You can not unclaim your homeblock! Try /town delete or move your homeblock."
 		end
 
 		local str = table.concat({"Unclaimed block ", block.blockpos:to_string(), "."})
@@ -393,7 +393,7 @@ function (player_name, params)
 		if paramv[2] == "spawn" then
 			local pos = player:get_pos():copy()
 			local block = towny.get_block_by_pos(pos)
-			if not block or not has_flag(block.flags, towny.BLOCK_TOWN_CENTER) then
+			if not block or not has_flag(block.flags, towny.BLOCK_HOMEBLOCK) then
 				return false, "You can't set your town spawn outside your homeblock."
 			end
 			if block.town ~= resident.town then
@@ -419,13 +419,13 @@ function (player_name, params)
 			local town = block.town
 
 			for i = 1, #town do
-				if has_flag(town[i].flags, towny.BLOCK_TOWN_CENTER) then
-					town[i].flags = bit.band(town[i].flags, bit.bnot(towny.BLOCK_TOWN_CENTER))
+				if has_flag(town[i].flags, towny.BLOCK_HOMEBLOCK) then
+					town[i].flags = bit.band(town[i].flags, bit.bnot(towny.BLOCK_HOMEBLOCK))
 					break
 				end
 			end
 
-			block.flags = bit.bor(block.flags, towny.BLOCK_TOWN_CENTER)
+			block.flags = bit.bor(block.flags, towny.BLOCK_HOMEBLOCK)
 			town.pos = pos
 			town.look_vertical = player:get_look_vertical()
 			town.look_horizontal = player:get_look_horizontal()

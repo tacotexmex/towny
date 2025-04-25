@@ -1,7 +1,7 @@
 [Towny]
 
-# Minimum distance between town centers (in mapblocks).
-towny_distance (Min distance between town centers) int 4
+# Minimum distance between homeblocks (in mapblocks).
+towny_distance (Min distance between homeblocks) int 4
 
 # Prevent protectors from being placed in a town, as towns provide their own
 # protection.

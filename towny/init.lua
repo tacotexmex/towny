@@ -11,7 +11,7 @@ towny = {
 
 	-- settings
 
-	-- min distance in mapblocks from town center (16x16x16 nodes)
+	-- min distance in mapblocks from homeblock (16x16x16 nodes)
 	setting_town_distance =
 		tonumber(minetest.settings:get('towny_distance')) or 4,
 	-- prevent protectors from other mods being placed in a town
@@ -65,7 +65,6 @@ towny = {
 	town = {
 		-- [1] [2] [3]... block array, towns keep track of blocks
 		index = 0, -- index in `towny.town_array`
-		--center_block = nil, -- block, town center block
 		name = "",
 		members = {}, -- resident table, key = name
 		pos = {}, -- vector, for spawning (teleporting)
@@ -152,7 +151,7 @@ add_perm("use")
 towny.register_flag("resident", "mayor", 1, true)
 towny.register_flag("resident", "comayor", 2)
 
-towny.register_flag("block", "town_center", 1)
+towny.register_flag("block", "homeblock", 1)
 
 towny.register_flag("town", "open", 1)
 
