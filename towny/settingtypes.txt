@@ -3,11 +3,6 @@
 # Minimum distance between homeblocks (in mapblocks).
 towny_distance (Min distance between homeblocks) int 4
 
-# Prevent protectors from being placed in a town, as towns provide their own
-# protection.
-# Recommended to be kept as true, may cause issues with claims otherwise.
-towny_prevent_protector (Prevent protectors from being placed in a town) bool true
-
 # If true, players must be invited into towns (No direct joining).
 # Recommended to be kept as true, to prevent griefing or spamming.
 towny_invite (Invite-based membership) bool true
@@ -21,3 +16,7 @@ towny_vertical_towns (Vertical towns) bool false
 # set to a small value or if towny has a lot of data to save. Set to 15 minutes
 # by default (900 seconds).
 towny_autosave_interval (Autosave interval) int 900
+
+# Change the townblock size. Townblocks are 16x16x16 by default. Changing
+# this value is recommended before you load your world with towny.
+towny_town_block_size (Townblock size) int 16

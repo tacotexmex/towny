@@ -2,8 +2,6 @@
 -- The MIT License - 2019  Evert "Diamond" Prants <evert@lunasqu.ee>
 
 -- TODO: Economy
--- TODO: Refactor towns, settings, and mapsblocks
--- TODO: plots
 
 -- `towny` namespace
 towny = {
@@ -12,19 +10,17 @@ towny = {
 	-- settings
 
 	-- min distance in mapblocks from homeblock (16x16x16 nodes)
-	setting_town_distance =
-		tonumber(minetest.settings:get('towny_distance')) or 4,
-	-- prevent protectors from other mods being placed in a town
-	setting_prevent_protector = minetest.settings:get_bool(
-		'towny_prevent_protector', true),
-	-- must be invited to towns / nations
-	setting_invite = minetest.settings:get_bool('towny_invite', true),
-	setting_vertical_towns = 
-		minetest.settings:get_bool('towny_vertical_towns', false),
-	setting_autosave_interval = 
-		tonumber(minetest.settings:get(
-		'towny_autosave_interval')) or 900,
-	setting_economy = false,
+	settings = {
+		distance = tonumber(minetest.settings:get('towny_distance')) or 4,
+		-- must be invited to towns / nations
+		invite = minetest.settings:get_bool('towny_invite', true),
+		vertical_towns =
+			minetest.settings:get_bool('towny_vertical_towns', false),
+		autosave_interval =
+			tonumber(minetest.settings:get(
+			'towny_autosave_interval')) or 900,
+		town_block_size = tonumber(minetest.settings:get('towny_town_block_size')) or 16,
+	},
 
 	-- permission bit flags
 	-- groups are who can do things in a towny block,
