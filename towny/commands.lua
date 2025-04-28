@@ -265,7 +265,8 @@ function (player_name, params)
 	end
 
 	if paramv[1] == "claim" then
-		if not resident.town then
+		local town = resident.town
+		if not town then
 			return false, "You don't have a town!"
 		end
 	
@@ -274,7 +275,21 @@ function (player_name, params)
 			return false, "This area is already claimed!"
 		end
 
-		local block = towny.block.new(player_pos, resident.town)
+		if not towny.settings.vertical_towns then
+		local block = towny.exists_block_at_x_z(player_pos)
+		if block then
+			if town ~= block.town then
+				return false, "There is already a town above or below here."
+			end
+		end
+		end
+
+		-- check if the new block would border the town
+		if not towny.pos_borders_townblock(player_pos, town) then
+			return false, "You are too far away from your town."
+		end
+
+		local block = towny.block.new(player_pos, town)
 		
 		block:visualize(player_name)
 		
@@ -290,6 +305,10 @@ function (player_name, params)
 
 		if not block then
 			return false, "This area is not claimed."
+		end
+
+		if block.town ~= resident.town then
+			return false, "You cannot unclaim another town's block!"
 		end
 
 		if has_flag(block.flags, towny.BLOCK_HOMEBLOCK) then
@@ -317,6 +336,23 @@ function (player_name, params)
 
 			if towny.get_town_by_name(paramv[2]) then
 				return false, table.concat({"There's already a town named '", paramv[2], "'."})
+			end
+
+			local ta = towny.town_array
+			for i = 1, #ta do
+				local homeblock_pos = ta[i].homeblock.blockpos
+				if towny.get_distance(homeblock_pos, towny.get_blockpos(player_pos)) <= towny.settings.town_distance then
+					return false, "You are too close to another town's homeblock."
+				end
+			end
+
+			if not towny.settings.vertical_towns then
+			local block = towny.exists_block_at_x_z(player_pos)
+			if block then
+				if resident.town ~= block.town then
+					return false, "There is already a town above or below here."
+				end
+			end
 			end
 
 			local town = towny.town.new(player, paramv[2])
@@ -426,6 +462,7 @@ function (player_name, params)
 			end
 
 			block.flags = bit.bor(block.flags, towny.BLOCK_HOMEBLOCK)
+			town.homeblock = block
 			town.pos = pos
 			town.look_vertical = player:get_look_vertical()
 			town.look_horizontal = player:get_look_horizontal()

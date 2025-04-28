@@ -28,6 +28,7 @@ function towny.town.new(player, town_name)
 	
 	local block = towny.block.new(towny_player_pos, town)
 	block.flags = bit.bor(block.flags, towny.BLOCK_HOMEBLOCK)
+	town.homeblock = block
 	
 	-- teleport pos
 	town.pos = minetest_player_pos:copy()

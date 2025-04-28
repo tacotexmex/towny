@@ -11,7 +11,7 @@ towny = {
 
 	-- min distance in mapblocks from homeblock (16x16x16 nodes)
 	settings = {
-		distance = tonumber(minetest.settings:get('towny_distance')) or 4,
+		town_distance = tonumber(minetest.settings:get('towny_distance')) or 8,
 		-- must be invited to towns / nations
 		town_default_open = minetest.settings:get_bool('towny_town_default_open', false),
 		vertical_towns =
@@ -71,6 +71,7 @@ towny = {
 		perms = 0, -- default perms for new blocks
 		invites = {}, -- resident, invites to towns
 		flags = 0, -- flags bit mask
+		homeblock = nil -- block, town homeblock
 	},
 
 	-- resident class, can be townless, residents can only belong to 1

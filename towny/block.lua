@@ -1,8 +1,21 @@
+local bs = towny.settings.town_block_size
+
 local function has_flag(bit_mask, flag)
 	return bit.band(bit_mask, flag) == flag
 end
 local function has_any_flags(bit_mask, flags)
 	return bit.band(bit_mask, flags) > 0
+end
+
+function towny.get_blockpos(pos)
+	return vector.new(math.floor((pos.x + 0.5)/ bs),
+		math.floor((pos.y + 0.5)/ bs),
+		math.floor((pos.z + 0.5)/ bs))
+end
+
+function towny.get_distance(pos1, pos2)
+	local pos = pos2:subtract(pos1)
+	return math.sqrt(pos.x * pos.x + pos.y * pos.y + pos.z * pos.z)
 end
 
 -- block class constructor
@@ -17,12 +30,10 @@ function towny.block.new(pos, town)
 
 	-- + 0.5 because edges of nodes sometimes get floored to the block
 	-- behind it
-	block.blockpos = vector.new(math.floor((pos.x + 0.5)/ 16),
-		math.floor((pos.y + 0.5)/ 16),
-		math.floor((pos.z + 0.5)/ 16))
-	block.pos_min = vector.new(block.blockpos.x * 16,
-		block.blockpos.y * 16,
-		block.blockpos.z * 16)
+	block.blockpos = towny.get_blockpos(pos)
+	block.pos_min = vector.new(block.blockpos.x * bs,
+		block.blockpos.y * bs,
+		block.blockpos.z * bs)
 
 	block.town = town
 
@@ -53,7 +64,8 @@ end
 function towny.block:visualize(player_name)
 	
 	local i
-	for i = 0, 15 do
+	local bs_1 = bs - 1
+	for i = 0, bs_1 do
 	
 		-- sides
 		
@@ -69,7 +81,7 @@ function towny.block:visualize(player_name)
 		})
 		minetest.add_particle({
 			pos = vector.add(
-				vector.new(self.pos_min.x + 15, self.pos_min.y, self.pos_min.z),
+				vector.new(self.pos_min.x + bs_1, self.pos_min.y, self.pos_min.z),
 				vector.new(0, i, 0)
 			),
 			expirationtime = 10,
@@ -79,7 +91,7 @@ function towny.block:visualize(player_name)
 		})
 		minetest.add_particle({
 			pos = vector.add(
-				vector.new(self.pos_min.x + 15, self.pos_min.y, self.pos_min.z + 15),
+				vector.new(self.pos_min.x + bs_1, self.pos_min.y, self.pos_min.z + bs_1),
 				vector.new(0, i, 0)
 			),
 			expirationtime = 10,
@@ -89,7 +101,7 @@ function towny.block:visualize(player_name)
 		})
 		minetest.add_particle({
 			pos = vector.add(
-				vector.new(self.pos_min.x, self.pos_min.y, self.pos_min.z + 15),
+				vector.new(self.pos_min.x, self.pos_min.y, self.pos_min.z + bs_1),
 				vector.new(0, i, 0)
 			),
 			expirationtime = 10,
@@ -120,14 +132,49 @@ function towny.get_block_by_pos(pos)
 			block = town[j]
 			-- `- 0.5` and `+ 15.5` because we're checking the edge of the node
 			if pos.x >= block.pos_min.x - 0.5 and
-				pos.x <= block.pos_min.x + 15.5 and
+				pos.x <= block.pos_min.x + bs - 0.5 and
 				pos.y >= block.pos_min.y - 0.5 and
-				pos.y <= block.pos_min.y + 15.5 and
+				pos.y <= block.pos_min.y + bs - 0.5 and
 				pos.z >= block.pos_min.z - 0.5 and
-				pos.z <= block.pos_min.z + 15.5 then
+				pos.z <= block.pos_min.z + bs - 0.5 then
 
 				return block
 			end
+		end
+	end
+
+	return nil
+end
+
+-- Checks if there is a block above or below where `pos` is.
+-- Returns the first found block, or nil
+function towny.exists_block_at_x_z(pos)
+	local i
+	for i = 1, #towny.town_array do
+		town = towny.town_array[i]
+
+		for j = 1, #town do
+			block = town[j]
+			if pos.x >= block.pos_min.x - 0.5 and
+				pos.x <= block.pos_min.x + bs - 0.5 and
+				pos.z >= block.pos_min.z - 0.5 and
+				pos.z <= block.pos_min.z + bs - 0.5 then
+
+				return block
+			end
+		end
+	end
+
+	return nil
+end
+
+function towny.pos_borders_townblock(pos, town)
+	local blockpos = towny.get_blockpos(pos)
+	for j = 1, #town do
+		block = town[j]
+		local diff = blockpos:subtract(block.blockpos)
+		if math.abs(diff.x) + math.abs(diff.y) + math.abs(diff.z) == 1 then
+			return block
 		end
 	end
 

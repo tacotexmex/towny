@@ -1,7 +1,7 @@
 [Towny]
 
 # Minimum distance between homeblocks (in mapblocks).
-towny_distance (Min distance between homeblocks) int 4
+towny_town_distance (Min distance between homeblocks) int 8 0
 
 # If towns are open or closed when created. Anyone can join an open town.
 # Closed towns are invite only.
@@ -11,16 +11,17 @@ towny_town_default_open (Towns open by default) bool false
 # Allow towns to be on top of each other, as long as the new town is far
 # enough.
 # By default a new town cannot be made over another.
+# Changing this value is suggested only before starting a new towny world.
 towny_vertical_towns (Vertical towns) bool false
 
 # How often towny should autosave, in seconds. Might reduce performance if
 # set to a small value or if towny has a lot of data to save. Set to 15 minutes
 # by default (900 seconds).
-towny_autosave_interval (Autosave interval) int 900
+towny_autosave_interval (Autosave interval) int 900 1
 
 # Change the townblock size. Townblocks are 16x16x16 by default. Changing
-# this value is recommended before you load your world with towny.
-towny_town_block_size (Townblock size) int 16
+# this value is suggested only before you load your world with towny.
+towny_town_block_size (Townblock size) int 16 1
 
 # Refresh delay for the name displays in the HUD in seconds
 towny_tick (HUD update delay) float 0.5 0 100
