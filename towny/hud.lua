@@ -54,5 +54,5 @@ minetest.register_globalstep(function(dtime)
 end)
 
 minetest.register_on_leaveplayer(function(player)
-	areas.hud[player:get_player_name()] = nil
+	towny.hud[player:get_player_name()] = nil
 end)
