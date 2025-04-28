@@ -20,6 +20,7 @@ towny = {
 			tonumber(minetest.settings:get(
 			'towny_autosave_interval')) or 900,
 		town_block_size = tonumber(minetest.settings:get('towny_town_block_size')) or 16,
+		tick = tonumber(minetest.settings:get('towny_tick')) or 0.5,
 	},
 
 	-- permission bit flags
@@ -184,4 +185,5 @@ dofile(towny.modpath .. "/block.lua")
 dofile(towny.modpath .. "/town.lua")
 dofile(towny.modpath .. "/storage.lua")
 dofile(towny.modpath .. "/commands.lua")
+dofile(towny.modpath .. "/hud.lua")
 

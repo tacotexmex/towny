@@ -706,6 +706,14 @@ function (player_name, params)
 				return true
 			end
 		end
+		if paramv[2] == "name" then
+			if paramv[3] then
+				block.name = paramv[3]
+			else
+				block.name = ""
+			end
+			return true
+		end
 	end
 	if paramv[1] == "show" then
 		local block = towny.get_block_by_pos(player_pos)

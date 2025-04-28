@@ -20,3 +20,6 @@ towny_autosave_interval (Autosave interval) int 900
 # Change the townblock size. Townblocks are 16x16x16 by default. Changing
 # this value is recommended before you load your world with towny.
 towny_town_block_size (Townblock size) int 16
+
+# Refresh delay for the name displays in the HUD in seconds
+towny_tick (HUD update delay) float 0.5 0 100
