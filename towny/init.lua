@@ -13,7 +13,7 @@ towny = {
 	settings = {
 		distance = tonumber(minetest.settings:get('towny_distance')) or 4,
 		-- must be invited to towns / nations
-		invite = minetest.settings:get_bool('towny_invite', true),
+		town_default_open = minetest.settings:get_bool('towny_town_default_open', false),
 		vertical_towns =
 			minetest.settings:get_bool('towny_vertical_towns', false),
 		autosave_interval =

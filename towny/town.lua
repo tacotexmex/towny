@@ -15,7 +15,12 @@ function towny.town.new(player, town_name)
 	setmetatable(town, towny.town)
 
 	town.perms = towny.default_perms
-	town.flags = 0
+
+	if towny.settings.town_default_open then
+		town.flags = towny.TOWN_OPEN
+	else
+		town.flags = 0
+	end
 
 	local town_array = towny.town_array
 	town_array[#town_array + 1] = town

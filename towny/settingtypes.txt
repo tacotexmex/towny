@@ -3,9 +3,10 @@
 # Minimum distance between homeblocks (in mapblocks).
 towny_distance (Min distance between homeblocks) int 4
 
-# If true, players must be invited into towns (No direct joining).
-# Recommended to be kept as true, to prevent griefing or spamming.
-towny_invite (Invite-based membership) bool true
+# If towns are open or closed when created. Anyone can join an open town.
+# Closed towns are invite only.
+# Recommended to be kept as false, to prevent griefing or spam
+towny_town_default_open (Towns open by default) bool false
 
 # Allow towns to be on top of each other, as long as the new town is far
 # enough.
