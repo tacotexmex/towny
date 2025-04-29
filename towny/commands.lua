@@ -104,11 +104,7 @@ end})
 local function process_group(group_id, paramv, obj)
 	local group = towny.perm_array[group_id]
 	local rps = towny.registered_perms
-	local all_group_perms = 0
-
-	for i = 1, #rps do
-		all_group_perms = all_group_perms + group[i]
-	end
+	local all_group_perms = towny.all_group_perms_array[group_id]
 
 	if paramv[4] == "on" then
 		obj:add_perms(all_group_perms)
@@ -127,6 +123,68 @@ local function process_group(group_id, paramv, obj)
 			end
 			if paramv[5] == "off" then
 				obj:remove_perms(group[i])
+				return true
+			end
+		end
+	end
+
+	return false
+end
+
+local function process_perm(perm_id, paramv, obj)
+	local pa = towny.perm_array
+	local rgs = towny.registered_groups
+	local all_perm_perms = towny.all_perm_perms_array[perm_id]
+
+	if paramv[4] == "on" then
+		obj:add_perms(all_perm_perms)
+		return true
+	end
+	if paramv[4] == "off" then
+		obj:remove_perms(all_perm_perms)
+		return true
+	end
+
+	for i = 1, #rgs do
+		if paramv[4] == rgs[i] then
+			if paramv[5] == "on" then
+				obj:add_perms(pa[i][perm_id])
+				return true
+			end
+			if paramv[5] == "off" then
+				obj:remove_perms(pa[i][perm_id])
+				return true
+			end
+		end
+	end
+
+	return false
+end
+
+local function process_perm_command(paramv, obj)
+	local rg = towny.registered_groups
+	local rp = towny.registered_perms
+
+	if paramv[3] == "on" then
+		obj:add_perms(towny.ALL_PERMS)
+		return true
+	end
+	if paramv[3] == "off" then
+		obj:remove_perms(towny.ALL_PERMS)
+		return true
+	end
+
+	local i
+	for i = 1, #rg do
+		if paramv[3] == rg[i] then
+			if process_group(i, paramv, obj) then
+				return true
+			end
+		end
+	end
+	for i = 1, #rp do
+		if paramv[3] == rp[i] then
+			if process_perm(i, paramv, obj) then
 				return true
 			end
 		end
@@ -397,13 +455,8 @@ function (player_name, params)
 		end
 
 		if paramv[2] == "perm" then
-			local rg = towny.registered_groups
-			for i = 1, #rg do
-				if paramv[3] == rg[i] then
-					if process_group(i, paramv, town) then
-						return true
-					end
-				end
+			if process_perm_command(paramv, town) then
+				return true
 			end
 		end
 		if paramv[2] == "mayor" then
@@ -720,13 +773,8 @@ function (player_name, params)
 		end
 
 		if paramv[2] == "perm" then
-			local rg = towny.registered_groups
-			for i = 1, #rg do
-				if paramv[3] == rg[i] then
-					if process_group(i, paramv, block) then
-						return true
-					end
-				end
+			if process_perm_command(paramv, block) then
+				return true
 			end
 		end
 		if paramv[2] == "owner" then

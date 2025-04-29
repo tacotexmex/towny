@@ -36,6 +36,12 @@ towny = {
 	-- perm_array[group id][perm id] = permission bit flag
 	perm_array = {},
 
+	all_group_perms_array = {},
+	all_perm_perms_array = {},
+
+	-- all perms bit flags, initialized later
+	ALL_PERMS = 0,
+
 	-- bit flags, key = name, value = flag
 	registered_resident_flags = {},
 	registered_block_flags = {},
@@ -158,18 +164,34 @@ local bit_flag = 1
 local perm_array = towny.perm_array
 local i
 local j
+local all_perms = 0
+local agpa = towny.all_group_perms_array
+local appa = towny.all_perm_perms_array
+
+for i = 1, #rgs do
+	agpa[i] = 0
+end
+for i = 1, #rps do
+	appa[i] = 0
+end
+
 for i = 1, #rgs do
 	perm_array[i] = {}
+
 	towny["GROUP_" .. rgs[i]:upper()] = i
 
 	for j = 1, #rps do
 		towny["PERM_" .. rps[j]:upper()] = j
 
 		perm_array[i][j] = bit_flag
+		all_perms = all_perms + bit_flag
+		agpa[i] = agpa[i] + bit_flag
+		appa[j] = appa[j] + bit_flag
 
 		bit_flag = bit.lshift(bit_flag, 1)
 	end
 end
+towny.ALL_PERMS = all_perms
 
 towny.default_perms =
 	perm_array[towny.GROUP_TRUSTED][towny.PERM_PLACE] +
