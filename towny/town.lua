@@ -1,3 +1,5 @@
+towny.flag_inherit(towny.town)
+
 -- town class constructor
 function towny.town.new(player, town_name)
 	

@@ -1,11 +1,9 @@
+towny.flag_inherit(towny.block)
+
 local bs = towny.settings.town_block_size
 
-local function has_flag(bit_mask, flag)
-	return bit.band(bit_mask, flag) == flag
-end
-local function has_any_flags(bit_mask, flags)
-	return bit.band(bit_mask, flags) > 0
-end
+local has_flag = towny.has_flag
+local has_any_flags = towny.has_any_flags
 
 function towny.get_blockpos(pos)
 	return vector.new(math.floor((pos.x + 0.5)/ bs),

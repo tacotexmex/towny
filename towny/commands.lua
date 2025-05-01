@@ -9,12 +9,8 @@ minetest.register_privilege("townyadmin", {
 	give_to_singleplayer = false
 })
 
-local function has_flag(bit_mask, flag)
-	return bit.band(bit_mask, flag) == flag
-end
-local function has_any_flags(bit_mask, flags)
-	return bit.band(bit_mask, flags) > 0
-end
+local has_flag = towny.has_flag
+local has_any_flags = towny.has_any_flags
 
 -- get parameter count `paramc`, and array of parameter strings `paramv`
 local function get_paramc_and_paramv(str)
@@ -469,8 +465,8 @@ function (player_name, params)
 					if not resident.town.members[paramv[3]] then
 						return false, paramv[3] .. " is not a member of your town."
 					end
-					resident.flags = bit.band(resident.flags, bit.bnot(towny.RESIDENT_MAYOR))
-					new_mayor.flags = bit.bor(new_mayor.flags, towny.RESIDENT_MAYOR)
+					resident:remove_flag(towny.RESIDENT_MAYOR)
+					new_mayor:add_flag(towny.RESIDENT_MAYOR)
 					return true
 				else
 					return false, table.concat({"There is no player named '", paramv[3], "'."})
@@ -509,12 +505,12 @@ function (player_name, params)
 
 			for i = 1, #town do
 				if has_flag(town[i].flags, towny.BLOCK_HOMEBLOCK) then
-					town[i].flags = bit.band(town[i].flags, bit.bnot(towny.BLOCK_HOMEBLOCK))
+					town[i]:remove_flag(towny.BLOCK_HOMEBLOCK)
 					break
 				end
 			end
 
-			block.flags = bit.bor(block.flags, towny.BLOCK_HOMEBLOCK)
+			block:add_flag(towny.BLOCK_HOMEBLOCK)
 			town.homeblock = block
 			town.pos = pos
 			town.look_vertical = player:get_look_vertical()
@@ -537,7 +533,7 @@ function (player_name, params)
 		if paramv[2] then
 			local flag = towny.registered_town_flags[paramv[2]]
 			if flag then
-				town.flags = bit.bxor(town.flags, flag)
+				town:toggle_flag(flag)
 				return true
 			end
 		end
@@ -650,10 +646,10 @@ function (player_name, params)
 				local flag = towny.registered_resident_flags[paramv[4]]
 				if flag then
 				if paramv[2] == "add" then
-					res.flags = bit.bor(res.flags, flag)
+					res:add_flag(flag)
 					return true
 				elseif paramv[2] == "remove" then
-					res.flags = bit.band(res.flags, bit.bnot(flag))
+					res:remove_flag(flag)
 					return true
 				end
 				end
@@ -800,6 +796,7 @@ function (player_name, params)
 			return true
 		end
 	end
+
 	if paramv[1] == "show" then
 		local block = towny.get_block_by_pos(player_pos)
 		if not block then

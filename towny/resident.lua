@@ -1,3 +1,5 @@
+towny.flag_inherit(towny.resident)
+
 -- resident class constructor
 function towny.resident.new(player)
 

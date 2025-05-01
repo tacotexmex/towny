@@ -117,6 +117,32 @@ function towny.get_player_pos(player)
         return pos
 end
 
+-- add/remove/toggle any flag(s)
+local function add_flag(self, flag)
+	self.flags = bit.bor(self.flags, flag)
+end
+local function remove_flag(self, flag)
+	self.flags = bit.band(self.flags, bit.bnot(flag))
+end
+local function toggle_flag(self, flag)
+	self.flags = bit.bxor(self.flags, flag)
+end
+
+-- inherit flag functions for a class `class`
+function towny.flag_inherit(class)
+	class.add_flag = add_flag
+	class.remove_flag = remove_flag
+	class.toggle_flag = toggle_flag
+end
+
+function towny.has_flag(bit_mask, flag)
+	return bit.band(bit_mask, flag) == flag
+end
+function towny.has_any_flags(bit_mask, flags)
+	return bit.band(bit_mask, flags) > 0
+end
+
+
 local perm_def = {NAME = "", name = ""}
 local rps = towny.registered_perms
 local rgs = towny.registered_groups
