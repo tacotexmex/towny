@@ -217,6 +217,7 @@ local function create_town_info_str(town)
 	local mayor_str = ""
 	local comayors_str = {}
 	local members_str = {}
+	local trusted_str = {}
 
 	str[#str + 1] = town.name
 	str[#str + 1] = "\n"
@@ -245,6 +246,10 @@ local function create_town_info_str(town)
 		end
 	end
 
+	for name, _ in pairs(town.trusted) do
+		trusted_str[#trusted_str + 1] = name
+	end
+
 	str[#str + 1] = "Mayor: "
 	str[#str + 1] = mayor_str
 	str[#str + 1] = "\n"
@@ -256,6 +261,9 @@ local function create_town_info_str(town)
 	str[#str + 1] = "\n"
 	str[#str + 1] = "Members: ["
 	str[#str + 1] = table.concat(members_str, " ")
+	str[#str + 1] = "]\n"
+	str[#str + 1] = "Trusted: ["
+	str[#str + 1] = table.concat(trusted_str, " ")
 	str[#str + 1] = "]\n"
 	str[#str + 1] = "Claimblocks: "
 	str[#str + 1] = #town
@@ -678,6 +686,40 @@ function (player_name, params)
 		return true
 	end
 
+	if paramv[1] == "trust" then
+		local town = resident.town
+		if not town then
+			return false, "You don't have a town!"
+		end
+		if not (town.members[player_name] and has_any_flags(resident.flags, towny.RESIDENT_MAYOR + towny.RESIDENT_COMAYOR)) then
+			return false, "You don't own this town."
+		end
+
+		if paramv[2] == "add" then
+			if paramv[3] then
+				local res = towny.residents[paramv[3]]
+				if res then
+					town.trusted[res.name] = res
+					return true
+				else
+					return false, table.concat({"There is no player named '", paramv[3], "'."})
+				end
+			end
+		end
+		if paramv[2] == "remove" then
+			if paramv[3] then
+				local res = town.trusted[paramv[3]]
+				if res then
+					town.trusted[res.name] = nil
+					return true
+				else
+					return false, table.concat({"'", paramv[3], "' is not on the trusted list."})
+				end
+			end
+		end
+	end
+
+
 	-- always have this code last
 	local town = towny.get_town_by_name(paramv[1])
 	if town then
@@ -688,6 +730,10 @@ function (player_name, params)
 
 	return false
 end})
+
+local function has_block_access(block, player_name)
+	return (block.owner == player_name or (block.town.members[player_name] and has_any_flags(towny.residents[player_name].flags, towny.RESIDENT_MAYOR + towny.RESIDENT_COMAYOR)))
+end
 
 minetest.register_chatcommand("plot", {
 	description = "Manage your town blocks. Run /plot help for more information.",
@@ -712,6 +758,9 @@ function (player_name, params)
 			return false, "There is no block here."
 		end
 		local str = {}
+		str[#str + 1] = "Name: "
+		str[#str + 1] = block.name
+		str[#str + 1] = "\n"
 		str[#str + 1] = "Owner: "
 		str[#str + 1] = block.owner
 		str[#str + 1] = "\n"
@@ -734,6 +783,13 @@ function (player_name, params)
 		if not block then
 			return false, "There is no block here."
 		end
+		if block.owner == "" then
+			return false, "This block is unowned."
+		end
+		if block.owner ~= player_name then
+			return false, "You don't own this block."
+		end
+
 		if paramv[2] == "add" then
 			if paramv[3] then
 				local res = towny.residents[paramv[3]]
@@ -764,7 +820,7 @@ function (player_name, params)
 			return false, "There is no block here."
 		end
 
-		if not (block.owner == player_name or (block.town.members[player_name] and has_any_flags(towny.residents[player_name].flags, towny.RESIDENT_MAYOR + towny.RESIDENT_COMAYOR))) then
+		if not has_block_access(block, player_name) then
 			return false, "You don't own this block or this town."
 		end
 
@@ -776,14 +832,18 @@ function (player_name, params)
 		if paramv[2] == "owner" then
 			if paramv[3] then
 				local res = towny.residents[paramv[3]]
+				if res.name == block.owner then
+					return false, res.name .. " already owns this plot."
+				end
+
 				if res then
-					block.owner = res.name
+					block:set_owner(res.name)
 					return true
 				else
 					return false, table.concat({"There is no player named '", paramv[3], "'."})
 				end
 			else
-				block.owner = ""
+				block:set_owner("")
 				return true
 			end
 		end
@@ -806,6 +866,74 @@ function (player_name, params)
 		block:visualize(player_name)
 		return true
 	end
+
+	if paramv[1] == "forsale" or paramv[1] == "fs" then
+		local block = towny.get_block_by_pos(player_pos)
+		if not has_block_access(block, player_name) then
+			return false, "You don't own this block or this town."
+		end
+		if block.owner ~= "" and block.owner ~= player_name then
+			return false, "You can't set someone else's plot for sale. Try '/plot evict' first."
+		end
+
+		block:add_flag(towny.BLOCK_FORSALE)
+		return true
+	end
+
+	if paramv[1] == "notforsale" or paramv[1] == "nfs" then
+		local block = towny.get_block_by_pos(player_pos)
+		if not has_block_access(block, player_name) then
+			return false, "You don't own this block or this town."
+		end
+		if block.owner ~= "" and block.owner ~= player_name then
+			return false, "You can't set someone else's plot for sale. Try '/plot evict' first."
+		end
+
+		block:remove_flag(towny.BLOCK_FORSALE)
+		return true
+	end
+
+	if paramv[1] == "claim" then
+		local block = towny.get_block_by_pos(player_pos)
+		if not has_flag(block.flags, towny.BLOCK_FORSALE) then
+			return false, "This plot is not for sale!"
+		end
+		if towny.is_protection_violation(block, player, towny.PERM_BUY) then
+			return false, "You aren't allowed to buy this plot."
+		end
+		if block.owner == player_name then
+			return false, "You can't buy your own plot from yourself!"
+		end
+
+		-- TODO: economy
+		block:remove_flag(towny.BLOCK_FORSALE)
+		block:set_owner(player_name)
+		return true
+	end
+
+	if paramv[1] == "unclaim" then
+		local block = towny.get_block_by_pos(player_pos)
+		if block.owner ~= player_name then
+			return false, "You don't own this plot."
+		end
+		block:set_owner("")
+		return true
+	end
+
+	if paramv[1] == "evict" then
+		local block = towny.get_block_by_pos(player_pos)
+
+		if not (block.town.members[player_name] and has_any_flags(resident.flags, towny.RESIDENT_MAYOR + towny.RESIDENT_COMAYOR)) then
+			return false, "You don't own this town."
+		end
+		if block.owner == "" then
+			return false, "This plot is unowned."
+		end
+
+		block:set_owner("")
+		return true
+	end
+
 	return false
 end})
 

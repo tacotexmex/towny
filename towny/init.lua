@@ -177,11 +177,13 @@ add_perm("place")
 add_perm("dig")
 add_perm("switch")
 add_perm("use")
+add_perm("buy")
 
 towny.register_flag("resident", "mayor", 1, true)
 towny.register_flag("resident", "comayor", 2)
 
 towny.register_flag("block", "homeblock", 1)
+towny.register_flag("block", "forsale", 2)
 
 towny.register_flag("town", "open", 1)
 
@@ -220,14 +222,8 @@ end
 towny.ALL_PERMS = all_perms
 
 towny.default_perms =
-	perm_array[towny.GROUP_TRUSTED][towny.PERM_PLACE] +
-	perm_array[towny.GROUP_TRUSTED][towny.PERM_DIG] +
-	perm_array[towny.GROUP_TRUSTED][towny.PERM_SWITCH] +
-	perm_array[towny.GROUP_TRUSTED][towny.PERM_USE] +
-	perm_array[towny.GROUP_RESIDENT][towny.PERM_PLACE] +
-	perm_array[towny.GROUP_RESIDENT][towny.PERM_DIG] +
-	perm_array[towny.GROUP_RESIDENT][towny.PERM_SWITCH] +
-	perm_array[towny.GROUP_RESIDENT][towny.PERM_USE]
+	towny.all_group_perms_array[towny.GROUP_TRUSTED] +
+	towny.all_group_perms_array[towny.GROUP_RESIDENT]
 
 dofile(towny.modpath .. "/resident.lua")
 dofile(towny.modpath .. "/block.lua")

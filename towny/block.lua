@@ -117,6 +117,14 @@ function towny.block:remove_perms(perms)
 	self.perms = bit.band(self.perms, bit.bnot(perms))
 end
 
+function towny.block:set_owner(name)
+	self.owner = name
+	local trusted = self.trusted
+	for k, _ in pairs(trusted) do
+		trusted[k] = nil
+	end
+end
+
 -- Test to see if a position is in a block, return block
 function towny.get_block_by_pos(pos)
 
@@ -181,7 +189,7 @@ end
 
 local flags = towny.RESIDENT_MAYOR + towny.RESIDENT_COMAYOR
 -- TODO: report protection violation
-local function is_violation(block, player, perm)
+function towny.is_protection_violation(block, player, perm)
 	local name = player:get_player_name()
 	local is_trusted = false
 	local is_member = false
@@ -192,7 +200,7 @@ local function is_violation(block, player, perm)
 	end
 
 	local trusted
-	if next(block.trusted) == nil then
+	if block.owner == "" then
 		trusted = block.town.trusted
 	else
 		trusted = block.trusted
@@ -220,6 +228,8 @@ local function is_violation(block, player, perm)
 
 	return true
 end
+
+local is_violation = towny.is_protection_violation
 
 -- WIP: i'm trying to implement plot groups and permissions
 minetest.register_on_mods_loaded(function()

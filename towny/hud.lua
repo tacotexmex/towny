@@ -22,12 +22,21 @@ minetest.register_globalstep(function(dtime)
 
 		local block = towny.get_block_by_pos(pos)
 		if block then
-			if block.name == "" and block.owner == "" then
-				block_string = "~"
-			else
-				block_string = ("%s [%s]")
-					:format(block.name, block.owner)
+			local name = "~"
+			local owner = "~"
+			local forsale = ""
+
+			if block.name ~= "" then
+				name = block.name
 			end
+			if block.owner ~= "" then
+				owner = table.concat({"[", block.owner, "]"})
+			end
+			if towny.has_flag(block.flags, towny.BLOCK_FORSALE) then
+				forsale = "[For Sale]"
+			end
+
+			block_string = table.concat({name, owner, forsale}, " ")
 		end
 
 		local hud = towny.hud[name]
