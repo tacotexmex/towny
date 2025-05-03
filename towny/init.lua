@@ -154,14 +154,23 @@ local function add_group(name)
 	rgs[#rgs + 1] = name
 end
 
+towny.flag_values = {}
+local fv = towny.flag_values
+
 -- hidden: bool,
 -- if this flag gets registered in towny.registered_*class*_flags
-function towny.register_flag(class, name, value, hidden)
+function towny.register_flag(class, name, hidden)
+	if not fv[class] then
+		fv[class] = 1
+	end
+	local value = fv[class]
+
 	if not hidden then
 		local rcfs = towny[table.concat({"registered_", class, "_flags"})]
 		rcfs[name] = value
-	print(rcfs[name])
 	end
+
+	fv[class] = bit.lshift(fv[class], 1)
 	towny[table.concat({class:upper(), "_", name:upper()})] = value
 end
 
@@ -179,13 +188,13 @@ add_perm("switch")
 add_perm("use")
 add_perm("buy")
 
-towny.register_flag("resident", "mayor", 1, true)
-towny.register_flag("resident", "comayor", 2)
+towny.register_flag("resident", "mayor", true)
+towny.register_flag("resident", "comayor")
 
-towny.register_flag("block", "homeblock", 1)
-towny.register_flag("block", "forsale", 2)
+towny.register_flag("block", "homeblock")
+towny.register_flag("block", "forsale")
 
-towny.register_flag("town", "open", 1)
+towny.register_flag("town", "open")
 
 -- initialize groups and perms
 local bit_flag = 1
