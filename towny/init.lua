@@ -1,5 +1,6 @@
 -- A township system for Minetest servers.
 -- The MIT License - 2019  Evert "Diamond" Prants <evert@lunasqu.ee>
+-- The MIT License - 2024  Olivia May <olivia.may@tuta.io>
 
 -- TODO: Economy
 

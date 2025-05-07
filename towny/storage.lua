@@ -1,3 +1,6 @@
+-- A township system for Minetest servers.
+-- The MIT License - 2024  Olivia May <olivia.may@tuta.io>
+
 local RESIDENT_DATA = 1
 local TOWN_DATA = 2
 

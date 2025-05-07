@@ -1,3 +1,6 @@
+-- A township system for Minetest servers.
+-- The MIT License - 2024  Olivia May <olivia.may@tuta.io>
+
 towny.chat = {
 	-- channel enums
 	CHANNEL_GLOBAL = 0,

@@ -1,3 +1,6 @@
+-- A township system for Minetest servers.
+-- The MIT License - 2024  Olivia May <olivia.may@tuta.io>
+
 towny.flag_inherit(towny.block)
 
 local bs = towny.settings.town_block_size

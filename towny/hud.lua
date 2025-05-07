@@ -1,3 +1,6 @@
+-- A township system for Minetest servers.
+-- The MIT License - 2024  Olivia May <olivia.may@tuta.io>
+
 -- code originally from 'areas' mod by ShadowNinja
 -- This is inspired by the landrush mod by Bremaweb
 local S = minetest.get_translator("towny")
