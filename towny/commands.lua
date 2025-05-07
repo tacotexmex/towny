@@ -1,7 +1,7 @@
 -- Privileges
 
 minetest.register_privilege("towny", {
-	description = "Can create and join towns",
+	description = "Has access to towny mod features.",
 })
 
 minetest.register_privilege("townyadmin", {
@@ -34,68 +34,6 @@ local function get_paramc_and_paramv(str)
 
 	return paramc, paramv
 end
-
--- Commands
-
-minetest.register_chatcommand("townyadmin", {
-	description = "Settings for players with the 'townyadmin' priv. Run /townyadmin help for more information.",
-	privs = {townyadmin = true},
-	func =
-
-function (player_name, params)
-	
-	local player = minetest.get_player_by_name(player_name)
-	if not player then return false, "Can't run command on behalf of offline player." end
-	
-	local paramc, paramv = get_paramc_and_paramv(params)
-
-	if paramv[1]:len() == 0 then
-		-- TODO: towny info
-		return true, "townyadmin"
-	end
-
-	if paramv[1] == "delete" then
-
-		-- 'delete I WANT TO DELETE ALL TOWNY DATA' is 8 words
-		if paramc > 7 then
-			if paramv[2] == "I" and 
-				paramv[3] == "WANT" and
-				paramv[4] == "TO" and
-				paramv[5] == "DELETE" and
-				paramv[6] == "ALL" and
-				paramv[7] == "TOWNY" and
-				paramv[8] == "DATA" then
-				
-				towny.delete_all_data()
-				return true, "Deleted all towny data..."
-			end
-		end
-		
-		return false, "WARNING: This will PERMANENTLY DELETE ALL TOWNY DATA for this server! The data would be wiped and the server would shut down. Please run this command again with 'I WANT TO DELETE ALL TOWNY DATA' without the ' quotes in all caps typed after it."
-	end
-
-	return false
-end})
-
-minetest.register_chatcommand("towny", {
-	description = "View and manage your towny settings Run /towny help for more information.",
-	privs = {towny = true},
-	func =
-
-function (player_name, params)
-	
-	local player = minetest.get_player_by_name(player_name)
-	if not player then return false, "Can't run command on behalf of offline player." end
-	
-	local paramc, paramv = get_paramc_and_paramv(params)
-
-	if paramv[1]:len() == 0 then
-		-- TODO: towny info
-		return true, "towny"
-	end
-
-	return false
-end})
 
 local function process_group(group_id, paramv, obj)
 	local group = towny.perm_array[group_id]
@@ -275,8 +213,112 @@ local function create_town_info_str(town)
 	return table.concat(str)
 end
 
+-- Commands
+
+minetest.register_chatcommand("townyadmin", {
+	params = "[delete]",
+	description = "Advanced settings for towny admins. (WIP)",
+	privs = {townyadmin = true},
+	func =
+
+function (player_name, params)
+
+	local player = minetest.get_player_by_name(player_name)
+	if not player then return false, "Can't run command on behalf of offline player." end
+
+	local paramc, paramv = get_paramc_and_paramv(params)
+
+	if paramv[1]:len() == 0 then
+		-- TODO: towny info
+		return true, "townyadmin"
+	end
+
+	if paramv[1] == "delete" then
+
+		-- 'delete I WANT TO DELETE ALL TOWNY DATA' is 8 words
+		if paramc > 7 then
+			if paramv[2] == "I" and
+				paramv[3] == "WANT" and
+				paramv[4] == "TO" and
+				paramv[5] == "DELETE" and
+				paramv[6] == "ALL" and
+				paramv[7] == "TOWNY" and
+				paramv[8] == "DATA" then
+
+				towny.delete_all_data()
+				return true, "Deleted all towny data..."
+			end
+		end
+
+		return false, "WARNING: This will PERMANENTLY DELETE ALL TOWNY DATA for this server! The data would be wiped and the server would shut down. Please run this command again with 'I WANT TO DELETE ALL TOWNY DATA' without the ' quotes in all caps typed after it."
+	end
+
+	return false
+end})
+
+minetest.register_chatcommand("towny", {
+	params = "",
+	description = "View and manage your towny settings. (WIP)",
+	privs = {towny = true},
+	func =
+
+function (player_name, params)
+
+	local player = minetest.get_player_by_name(player_name)
+	if not player then return false, "Can't run command on behalf of offline player." end
+
+	local paramc, paramv = get_paramc_and_paramv(params)
+
+	if paramv[1]:len() == 0 then
+		-- TODO: towny info
+		return true, "towny"
+	end
+
+	return false
+end})
+
+local function get_registered_names_params_str(registered_names)
+	local str = {}
+	local i
+	for i = 1, #registered_names do
+		str[#str + 1] = registered_names[i]
+	end
+
+	return table.concat(str, " | ")
+end
+
+local function get_perm_params_str()
+	local perms_params_str = get_registered_names_params_str(towny.registered_perms)
+	local groups_params_str = get_registered_names_params_str(towny.registered_groups)
+
+	return table.concat({"(on | off) | ((",
+		perms_params_str,
+		" (on | off) | (",
+		groups_params_str,
+		" on | off)) | ((",
+		groups_params_str,
+		" (on | off) | (",
+		perms_params_str,
+		" on | off))"})
+end
+
+local function get_registered_flags_params_str(registered_names)
+	local str = {}
+	local name
+	for name, _ in pairs(registered_names) do
+		str[#str + 1] = name
+	end
+
+	return table.concat(str, " | ")
+end
+
 minetest.register_chatcommand("town", {
-	description = "Manage your town. Run /town help for more information.",
+	params = table.concat({"[<town> | (show [<town>]) | here | spawn | claim | unclaim | (new <town name>) | delete | (set (perm ",
+		get_perm_params_str(),
+		") | (mayor <name>) | spawn | homeblock) | (toggle ",
+		get_registered_flags_params_str(towny.registered_town_flags),
+		") | (invite <name> | sent | (revoke <name>)) | leave | (kick <name>) | (trust add | remove <name>)]"}),
+	description = "Town commands. View other's towns, manage your town, or make your own town.",
 	privs = {towny = true},
 	func =
 
@@ -331,7 +373,7 @@ function (player_name, params)
 		if not town then
 			return false, "You don't have a town!"
 		end
-	
+
 		if towny.get_block_by_pos(player_pos) then
 
 			return false, "This area is already claimed!"
@@ -352,9 +394,9 @@ function (player_name, params)
 		end
 
 		local block = towny.block.new(player_pos, town)
-		
+
 		block:visualize(player_name)
-		
+
 		return true, table.concat({"Successfully claimed block ", block.blockpos:to_string(), "."})
 	end
 
@@ -378,7 +420,7 @@ function (player_name, params)
 		end
 
 		local str = table.concat({"Unclaimed block ", block.blockpos:to_string(), "."})
-		
+
 		block:delete()
 
 		return true, str 
@@ -386,7 +428,7 @@ function (player_name, params)
 
 	if paramc > 1 then
 		if paramv[1] == "new" then
-			
+
 			if resident.town then
 				return false, "You're already in a town!" 
 			end
@@ -576,6 +618,10 @@ function (player_name, params)
 			else
 				return false
 			end
+		end
+
+		if not paramv[2] then
+			return false
 		end
 
 		local invited_res = towny.residents[paramv[2]]
