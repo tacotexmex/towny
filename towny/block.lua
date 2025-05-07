@@ -63,17 +63,185 @@ function towny.block:visualize(player_name)
 	
 	local i
 	local bs_1 = bs - 1
-	for i = 0, bs_1 do
+	local size = 10
+	local expirationtime = 10
 	
-		-- sides
-		
+	-- corners
+
+	minetest.add_particle({
+		pos = vector.add(
+			self.pos_min,
+			vector.new(1, 0, 0)
+		),
+		expirationtime = expirationtime,
+		size = size,
+		texture = "towny_block_visual.png",
+		playername = player_name,
+	})
+	minetest.add_particle({
+		pos = vector.add(
+			self.pos_min,
+			vector.new(0, 0, 1)
+		),
+		expirationtime = expirationtime,
+		size = size,
+		texture = "towny_block_visual.png",
+		playername = player_name,
+	})
+	minetest.add_particle({
+		pos = vector.add(
+			self.pos_min,
+			vector.new(1, bs_1, 0)
+		),
+		expirationtime = expirationtime,
+		size = size,
+		texture = "towny_block_visual.png",
+		playername = player_name,
+	})
+	minetest.add_particle({
+		pos = vector.add(
+			self.pos_min,
+			vector.new(0, bs_1, 1)
+		),
+		expirationtime = expirationtime,
+		size = size,
+		texture = "towny_block_visual.png",
+		playername = player_name,
+	})
+
+	minetest.add_particle({
+		pos = vector.add(
+			self.pos_min,
+			vector.new(bs_1 - 1, 0, 0)
+		),
+		expirationtime = expirationtime,
+		size = size,
+		texture = "towny_block_visual.png",
+		playername = player_name,
+	})
+	minetest.add_particle({
+		pos = vector.add(
+			self.pos_min,
+			vector.new(bs_1, 0, 1)
+		),
+		expirationtime = expirationtime,
+		size = size,
+		texture = "towny_block_visual.png",
+		playername = player_name,
+	})
+	minetest.add_particle({
+		pos = vector.add(
+			self.pos_min,
+			vector.new(bs_1 - 1, bs_1, 0)
+		),
+		expirationtime = expirationtime,
+		size = size,
+		texture = "towny_block_visual.png",
+		playername = player_name,
+	})
+	minetest.add_particle({
+		pos = vector.add(
+			self.pos_min,
+			vector.new(bs_1, bs_1, 1)
+		),
+		expirationtime = expirationtime,
+		size = size,
+		texture = "towny_block_visual.png",
+		playername = player_name,
+	})
+
+	minetest.add_particle({
+		pos = vector.add(
+			self.pos_min,
+			vector.new(1, 0, bs_1)
+		),
+		expirationtime = expirationtime,
+		size = size,
+		texture = "towny_block_visual.png",
+		playername = player_name,
+	})
+	minetest.add_particle({
+		pos = vector.add(
+			self.pos_min,
+			vector.new(0, 0, bs_1 -1)
+		),
+		expirationtime = expirationtime,
+		size = size,
+		texture = "towny_block_visual.png",
+		playername = player_name,
+	})
+	minetest.add_particle({
+		pos = vector.add(
+			self.pos_min,
+			vector.new(1, bs_1, bs_1)
+		),
+		expirationtime = expirationtime,
+		size = size,
+		texture = "towny_block_visual.png",
+		playername = player_name,
+	})
+	minetest.add_particle({
+		pos = vector.add(
+			self.pos_min,
+			vector.new(0, bs_1, bs_1 - 1)
+		),
+		expirationtime = expirationtime,
+		size = size,
+		texture = "towny_block_visual.png",
+		playername = player_name,
+	})
+
+	minetest.add_particle({
+		pos = vector.add(
+			self.pos_min,
+			vector.new(bs_1 - 1, 0, bs_1)
+		),
+		expirationtime = expirationtime,
+		size = size,
+		texture = "towny_block_visual.png",
+		playername = player_name,
+	})
+	minetest.add_particle({
+		pos = vector.add(
+			self.pos_min,
+			vector.new(bs_1, 0, bs_1 -1)
+		),
+		expirationtime = expirationtime,
+		size = size,
+		texture = "towny_block_visual.png",
+		playername = player_name,
+	})
+	minetest.add_particle({
+		pos = vector.add(
+			self.pos_min,
+			vector.new(bs_1 - 1, bs_1, bs_1)
+		),
+		expirationtime = expirationtime,
+		size = size,
+		texture = "towny_block_visual.png",
+		playername = player_name,
+	})
+	minetest.add_particle({
+		pos = vector.add(
+			self.pos_min,
+			vector.new(bs_1, bs_1, bs_1 - 1)
+		),
+		expirationtime = expirationtime,
+		size = size,
+		texture = "towny_block_visual.png",
+		playername = player_name,
+	})
+
+	-- sides
+
+	for i = 0, bs_1 do
 		minetest.add_particle({
 			pos = vector.add(
 				self.pos_min,
 				vector.new(0, i, 0)
 			),
-			expirationtime = 10,
-			size = 10,
+			expirationtime = expirationtime,
+			size = size,
 			texture = "towny_block_visual.png",
 			playername = player_name,
 		})
@@ -82,8 +250,8 @@ function towny.block:visualize(player_name)
 				vector.new(self.pos_min.x + bs_1, self.pos_min.y, self.pos_min.z),
 				vector.new(0, i, 0)
 			),
-			expirationtime = 10,
-			size = 10,
+			expirationtime = expirationtime,
+			size = size,
 			texture = "towny_block_visual.png",
 			playername = player_name,
 		})
@@ -92,8 +260,8 @@ function towny.block:visualize(player_name)
 				vector.new(self.pos_min.x + bs_1, self.pos_min.y, self.pos_min.z + bs_1),
 				vector.new(0, i, 0)
 			),
-			expirationtime = 10,
-			size = 10,
+			expirationtime = expirationtime,
+			size = size,
 			texture = "towny_block_visual.png",
 			playername = player_name,
 		})
@@ -102,8 +270,8 @@ function towny.block:visualize(player_name)
 				vector.new(self.pos_min.x, self.pos_min.y, self.pos_min.z + bs_1),
 				vector.new(0, i, 0)
 			),
-			expirationtime = 10,
-			size = 10,
+			expirationtime = expirationtime,
+			size = size,
 			texture = "towny_block_visual.png",
 			playername = player_name,
 		})
