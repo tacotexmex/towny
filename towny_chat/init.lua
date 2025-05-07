@@ -41,7 +41,7 @@ local function chat_message_func(name, message)
 		end
 
 		minetest.chat_send_all(
-			table.concat({town_str, " <", name, "> ", message}))
+			table.concat({town_str, " <", res:get_display_name(), "> ", message}))
 		return true
 
 	elseif chat.channels[name] == chat.CHANNEL_TOWN then
