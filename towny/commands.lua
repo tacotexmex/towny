@@ -319,7 +319,7 @@ end
 minetest.register_chatcommand("town", {
 	params = table.concat({"[<town> | (show [<town>]) | here | spawn | claim | unclaim | (new <town name>) | delete | (set (perm ",
 		get_perm_params_str(),
-		") | (mayor <name>) | spawn | homeblock) | (toggle ",
+		") | (mayor <name>) | spawn | homeblock | (name <town name>)) | (toggle ",
 		get_registered_flags_params_str(towny.registered_town_flags),
 		") | (invite <name> | sent | (revoke <name>)) | leave | (kick <name>) | (trust add | remove <name>)]"}),
 	description = "Town commands. View other's towns, manage your town, or make your own town.",
@@ -571,7 +571,17 @@ function (player_name, params)
 			town.look_horizontal = player:get_look_horizontal()
 			return true
 		end
-
+		if paramv[2] == "name" then
+			if paramv[3] then
+				if towny.get_town_by_name(paramv[3]) then
+					return false, "There is already a town with this name."
+				end
+				town.name = paramv[3]
+				return true
+			else
+				return false, "Name cannot be blank."
+			end
+		end
 	end
 
 	if paramv[1] == "toggle" then
