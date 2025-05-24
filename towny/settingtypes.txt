@@ -25,3 +25,11 @@ towny_town_block_size (Townblock size) int 16 1
 
 # Refresh delay for the name displays in the HUD in seconds
 towny_tick (HUD update delay) float 0.5 0 100
+
+# Maximum townblocks a town can have.
+towny_max_townblocks (Maximum townblocks per town) int 32 1
+
+# Maximum townblocks a town can have,
+# for mayors with the privilege `towny_blocks_high_limit`
+towny_max_townblocks_high (Maximum townblocks per town, high limit) int 384 1
+

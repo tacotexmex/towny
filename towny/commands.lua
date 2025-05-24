@@ -10,7 +10,19 @@ minetest.register_privilege("towny", {
 
 minetest.register_privilege("townyadmin", {
 	description = "Can administrate other people's towns",
-	give_to_singleplayer = false
+	give_to_singleplayer = false,
+	give_to_admin = true,
+})
+
+minetest.register_privilege("towny_blocks_high_limit", {
+	description = "Can have even bigger towns.",
+	give_to_singleplayer = true,
+	give_to_admin = false,
+})
+
+minetest.register_privilege("towny_blocks_no_limit", {
+	description = "Can have unlimited sized towns.",
+	give_to_singleplayer = false,
 })
 
 local has_flag = towny.has_flag
@@ -158,6 +170,7 @@ local function create_town_info_str(town)
 	local str = {}
 
 	local mayor_str = ""
+	local mayor_name = ""
 	local comayors_str = {}
 	local members_str = {}
 	local trusted_str = {}
@@ -179,6 +192,7 @@ local function create_town_info_str(town)
 
 	for _, res in pairs(town.members) do
 		local display_name = res:get_display_name()
+		mayor_name = res.name
 		members_str[#members_str + 1] = display_name
 
 		if has_flag(res.flags, towny.RESIDENT_MAYOR) then
@@ -210,6 +224,14 @@ local function create_town_info_str(town)
 	str[#str + 1] = "]\n"
 	str[#str + 1] = "Claimblocks: "
 	str[#str + 1] = #town
+	str[#str + 1] = "/"
+	if minetest.check_player_privs(mayor_name, "towny_blocks_no_limit") then
+		str[#str + 1] = "∞"
+	elseif minetest.check_player_privs(mayor_name, "towny_blocks_high_limit") then
+		str[#str + 1] = towny.settings.max_townblocks_high
+	else
+		str[#str + 1] = towny.settings.max_townblocks
+	end
 	str[#str + 1] = "\n"
 
 	return table.concat(str)
@@ -397,6 +419,24 @@ function (player_name, params)
 
 		if not has_any_flags(resident.flags, towny.RESIDENT_MAYOR + towny.RESIDENT_COMAYOR) then
 			return false, "Only mayors can claim blocks."
+		end
+
+		if not minetest.check_player_privs(player_name, "towny_blocks_no_limit") then
+			local at_limit = false
+
+			if minetest.check_player_privs(player_name, "towny_blocks_high_limit") then
+				if #town >= towny.settings.max_townblocks_high then
+					at_limit = true
+				end
+			else
+				if #town >= towny.settings.max_townblocks then
+					at_limit = true
+				end
+			end
+
+			if at_limit then
+				return false, "You can't claim any more blocks!"
+			end
 		end
 
 		local pos = player_pos:copy()
