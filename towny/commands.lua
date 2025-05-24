@@ -16,50 +16,48 @@ minetest.register_privilege("townyadmin", {
 local has_flag = towny.has_flag
 local has_any_flags = towny.has_any_flags
 
--- get parameter count `paramc`, and array of parameter strings `paramv`
-local function get_paramc_and_paramv(str)
-	local paramc = 0
-	local paramv = {}
+-- get array of parameter strings `pa`
+local function get_param_array(str)
+	local pa = {}
 	local index
 	local i = 1
 
 	while true do
 		-- find index of ' ' space character, stop when no match
 		index = string.find(str, ' ', i, true)
-		paramc = paramc + 1
 		if index then
-			paramv[paramc] = string.sub(str, i, index - 1)
+			pa[#pa + 1] = string.sub(str, i, index - 1)
 			i = index + 1
 		else 
-			paramv[paramc] = string.sub(str, i)
+			pa[#pa + 1] = string.sub(str, i)
 			break
 		end
 	end
 
-	return paramc, paramv
+	return pa
 end
 
-local function process_group(group_id, paramv, obj)
+local function process_group(group_id, pa, obj)
 	local group = towny.perm_array[group_id]
 	local rps = towny.registered_perms
 	local all_group_perms = towny.all_group_perms_array[group_id]
 
-	if paramv[4] == "on" then
+	if pa[4] == "on" then
 		obj:add_perms(all_group_perms)
 		return true
 	end
-	if paramv[4] == "off" then
+	if pa[4] == "off" then
 		obj:remove_perms(all_group_perms)
 		return true
 	end
 
 	for i = 1, #rps do
-		if paramv[4] == rps[i] then
-			if paramv[5] == "on" then
+		if pa[4] == rps[i] then
+			if pa[5] == "on" then
 				obj:add_perms(group[i])
 				return true
 			end
-			if paramv[5] == "off" then
+			if pa[5] == "off" then
 				obj:remove_perms(group[i])
 				return true
 			end
@@ -69,27 +67,27 @@ local function process_group(group_id, paramv, obj)
 	return false
 end
 
-local function process_perm(perm_id, paramv, obj)
+local function process_perm(perm_id, pa, obj)
 	local pa = towny.perm_array
 	local rgs = towny.registered_groups
 	local all_perm_perms = towny.all_perm_perms_array[perm_id]
 
-	if paramv[4] == "on" then
+	if pa[4] == "on" then
 		obj:add_perms(all_perm_perms)
 		return true
 	end
-	if paramv[4] == "off" then
+	if pa[4] == "off" then
 		obj:remove_perms(all_perm_perms)
 		return true
 	end
 
 	for i = 1, #rgs do
-		if paramv[4] == rgs[i] then
-			if paramv[5] == "on" then
+		if pa[4] == rgs[i] then
+			if pa[5] == "on" then
 				obj:add_perms(pa[i][perm_id])
 				return true
 			end
-			if paramv[5] == "off" then
+			if pa[5] == "off" then
 				obj:remove_perms(pa[i][perm_id])
 				return true
 			end
@@ -99,30 +97,30 @@ local function process_perm(perm_id, paramv, obj)
 	return false
 end
 
-local function process_perm_command(paramv, obj)
+local function process_perm_command(pa, obj)
 	local rg = towny.registered_groups
 	local rp = towny.registered_perms
 
-	if paramv[3] == "on" then
+	if pa[3] == "on" then
 		obj:add_perms(towny.ALL_PERMS)
 		return true
 	end
-	if paramv[3] == "off" then
+	if pa[3] == "off" then
 		obj:remove_perms(towny.ALL_PERMS)
 		return true
 	end
 
 	local i
 	for i = 1, #rg do
-		if paramv[3] == rg[i] then
-			if process_group(i, paramv, obj) then
+		if pa[3] == rg[i] then
+			if process_group(i, pa, obj) then
 				return true
 			end
 		end
 	end
 	for i = 1, #rp do
-		if paramv[3] == rp[i] then
-			if process_perm(i, paramv, obj) then
+		if pa[3] == rp[i] then
+			if process_perm(i, pa, obj) then
 				return true
 			end
 		end
@@ -230,24 +228,24 @@ function (player_name, params)
 	local player = minetest.get_player_by_name(player_name)
 	if not player then return false, "Can't run command on behalf of offline player." end
 
-	local paramc, paramv = get_paramc_and_paramv(params)
+	local pa = get_param_array(params)
 
-	if paramv[1]:len() == 0 then
+	if pa[1]:len() == 0 then
 		-- TODO: towny info
 		return true, "townyadmin"
 	end
 
-	if paramv[1] == "delete" then
+	if pa[1] == "delete" then
 
 		-- 'delete I WANT TO DELETE ALL TOWNY DATA' is 8 words
-		if paramc > 7 then
-			if paramv[2] == "I" and
-				paramv[3] == "WANT" and
-				paramv[4] == "TO" and
-				paramv[5] == "DELETE" and
-				paramv[6] == "ALL" and
-				paramv[7] == "TOWNY" and
-				paramv[8] == "DATA" then
+		if #pa > 7 then
+			if pa[2] == "I" and
+				pa[3] == "WANT" and
+				pa[4] == "TO" and
+				pa[5] == "DELETE" and
+				pa[6] == "ALL" and
+				pa[7] == "TOWNY" and
+				pa[8] == "DATA" then
 
 				towny.delete_all_data()
 				return true, "Deleted all towny data..."
@@ -271,9 +269,9 @@ function (player_name, params)
 	local player = minetest.get_player_by_name(player_name)
 	if not player then return false, "Can't run command on behalf of offline player." end
 
-	local paramc, paramv = get_paramc_and_paramv(params)
+	local pa = get_param_array(params)
 
-	if paramv[1]:len() == 0 then
+	if pa[1]:len() == 0 then
 		-- TODO: towny info
 		return true, "towny"
 	end
@@ -335,10 +333,10 @@ function (player_name, params)
 
 	local player_pos = towny.get_player_pos(player)
 
-	local paramc, paramv = get_paramc_and_paramv(params)
+	local pa = get_param_array(params)
 	local resident = towny.residents[player_name]
 
-	if paramv[1]:len() == 0 then
+	if pa[1]:len() == 0 then
 		local town = resident.town
 		if not town then
 			return false, "You are not currently in a town."
@@ -348,20 +346,20 @@ function (player_name, params)
 	end
 
 
-	if paramv[1] == "help" then
+	if pa[1] == "help" then
 		-- TODO: help
 		return true, "help" --print_help(pr2)
 	end
 
-	if paramv[1] == "show" then
+	if pa[1] == "show" then
 		local town
-		if paramv[2] then
-			town = towny.get_town_by_name(paramv[2])
+		if pa[2] then
+			town = towny.get_town_by_name(pa[2])
 			if town then
 				town:visualize(resident.name)
 				return true
 			else
-				return true, table.concat({"There is no town named '", paramv[2], "'."})
+				return true, table.concat({"There is no town named '", pa[2], "'."})
 			end
 		end
 
@@ -372,7 +370,7 @@ function (player_name, params)
 		return true
 	end
 
-	if paramv[1] == "claim" then
+	if pa[1] == "claim" then
 		local town = resident.town
 		if not town then
 			return false, "You don't have a town!"
@@ -404,7 +402,7 @@ function (player_name, params)
 		return true, table.concat({"Successfully claimed block ", block.blockpos:to_string(), "."})
 	end
 
-	if paramv[1] == "unclaim" then
+	if pa[1] == "unclaim" then
 		if not resident.town then
 			return false, "You don't have a town!"
 		end
@@ -430,9 +428,8 @@ function (player_name, params)
 		return true, str 
 	end
 
-	if paramc > 1 then
-		if paramv[1] == "new" then
-
+	if pa[1] == "new" then
+		if pa[2] then
 			if resident.town then
 				return false, "You're already in a town!" 
 			end
@@ -442,9 +439,10 @@ function (player_name, params)
 				return false, "There's already a town here!"
 			end
 
-			if towny.get_town_by_name(paramv[2]) then
-				return false, table.concat({"There's already a town named '", paramv[2], "'."})
+			if towny.get_town_by_name(pa[2]) then
+				return false, table.concat({"There's already a town named '", pa[2], "'."})
 			end
+
 
 			local ta = towny.town_array
 			for i = 1, #ta do
@@ -463,7 +461,7 @@ function (player_name, params)
 			end
 			end
 
-			local town = towny.town.new(player, paramv[2])
+			local town = towny.town.new(player, pa[2])
 			town:visualize(player_name)
 
 			minetest.chat_send_all(("%s has started a new town called '%s'!"):format(player_name,
@@ -473,7 +471,7 @@ function (player_name, params)
 		end
 	end
 
-	if paramv[1] == "delete" then
+	if pa[1] == "delete" then
 
 		local town = resident.town
 		if not town then
@@ -484,7 +482,7 @@ function (player_name, params)
 			return false, "Only mayors can delete their town."
 		end
 
-		if paramv[2] == "yes" then
+		if pa[2] == "yes" then
 			minetest.chat_send_all(("The town of %s has fallen!"):format(town.name))
 			resident.town:delete()
 
@@ -494,7 +492,7 @@ function (player_name, params)
 		return false, "Warning: this will permanently delete your town. Everything protected will be wilderness. Please run again with 'yes' after the command to confirm."
 	end
 
-	if paramv[1] == "set" then
+	if pa[1] == "set" then
 		local town = resident.town
 		if not town then
 			return false, "You don't have a town!"
@@ -504,32 +502,32 @@ function (player_name, params)
 			return false, "You don't own this town."
 		end
 
-		if paramv[2] == "perm" then
-			if process_perm_command(paramv, town) then
+		if pa[2] == "perm" then
+			if process_perm_command(pa, town) then
 				return true
 			end
 		end
-		if paramv[2] == "mayor" then
+		if pa[2] == "mayor" then
 			if has_flag(resident.flags, towny.RESIDENT_COMAYOR) then
 				return false, "You can't change the mayor as a comayor!"
 			end
-			if paramv[3] then
-				local new_mayor = towny.residents[paramv[3]]
+			if pa[3] then
+				local new_mayor = towny.residents[pa[3]]
 				if new_mayor then
-					if not resident.town.members[paramv[3]] then
-						return false, paramv[3] .. " is not a member of your town."
+					if not resident.town.members[pa[3]] then
+						return false, pa[3] .. " is not a member of your town."
 					end
 					resident:remove_flag(towny.RESIDENT_MAYOR)
 					new_mayor:add_flag(towny.RESIDENT_MAYOR)
 					return true
 				else
-					return false, table.concat({"There is no player named '", paramv[3], "'."})
+					return false, table.concat({"There is no player named '", pa[3], "'."})
 				end
 			else
 				return true
 			end
 		end
-		if paramv[2] == "spawn" then
+		if pa[2] == "spawn" then
 			local pos = player:get_pos():copy()
 			local block = towny.get_block_by_pos(pos)
 			if not block or not has_flag(block.flags, towny.BLOCK_HOMEBLOCK) then
@@ -544,7 +542,7 @@ function (player_name, params)
 			town.look_horizontal = player:get_look_horizontal()
 			return true
 		end
-		if paramv[2] == "homeblock" then
+		if pa[2] == "homeblock" then
 
 			local pos = player:get_pos():copy()
 			local block = towny.get_block_by_pos(pos)
@@ -574,7 +572,7 @@ function (player_name, params)
 
 	end
 
-	if paramv[1] == "toggle" then
+	if pa[1] == "toggle" then
 		town = resident.town
 		if not town then
 			return false, "You don't have a town!"
@@ -584,8 +582,8 @@ function (player_name, params)
 			return false, "You don't own this town."
 		end
 
-		if paramv[2] then
-			local flag = towny.registered_town_flags[paramv[2]]
+		if pa[2] then
+			local flag = towny.registered_town_flags[pa[2]]
 			if flag then
 				town:toggle_flag(flag)
 				return true
@@ -593,13 +591,13 @@ function (player_name, params)
 		end
 	end
 
-	if paramv[1] == "invite" then
+	if pa[1] == "invite" then
 		town = resident.town
 		if not town then
 			return false, "You don't have a town!"
 		end
 
-		if paramv[2] == "sent" then
+		if pa[2] == "sent" then
 			local str = {}
 			for _, res in pairs(town.invites) do
 				str[#str + 1] = table.concat({"Resident ", res.name})
@@ -611,11 +609,11 @@ function (player_name, params)
 			return true, table.concat(str, ", ")
 		end
 
-		if paramv[2] == "revoke" then
-			if paramv[3] then
-				if town.invites[paramv[3]] then
-					town.invites[paramv[3]] = nil
-					return true, table.concat({"Invite to ", paramv[3], "revoked."})
+		if pa[2] == "revoke" then
+			if pa[3] then
+				if town.invites[pa[3]] then
+					town.invites[pa[3]] = nil
+					return true, table.concat({"Invite to ", pa[3], "revoked."})
 				else
 					return false, "You did not invite this player or this player does not exist."
 				end
@@ -624,11 +622,11 @@ function (player_name, params)
 			end
 		end
 
-		if not paramv[2] then
+		if not pa[2] then
 			return false
 		end
 
-		local invited_res = towny.residents[paramv[2]]
+		local invited_res = towny.residents[pa[2]]
 		if invited_res then
 			if invited_res.town then
 				return false, invited_res.name .. " is already in a town!"
@@ -640,11 +638,11 @@ function (player_name, params)
 			town.invites[invited_res.name] = invited_res
 			return true, table.concat({"Sent invite to ", invited_res.name, "."})
 		else
-			return false, table.concat({"There is no player named '", paramv[2], "'."})
+			return false, table.concat({"There is no player named '", pa[2], "'."})
 		end
 	end
 
-	if paramv[1] == "leave" then
+	if pa[1] == "leave" then
 		local town = resident.town
 		if not town then
 			return false, "You don't have a town!"
@@ -660,24 +658,24 @@ function (player_name, params)
 		return true, str
 	end
 
-	if paramv[1] == "kick" then
+	if pa[1] == "kick" then
 		local town = resident.town
 
 		if not has_any_flags(resident.flags, towny.RESIDENT_MAYOR + towny.RESIDENT_COMAYOR) then
 			return false, "Only mayors can kick residents."
 		end
 
-		if paramv[2] then
-			local member = town.members[paramv[2]]
+		if pa[2] then
+			local member = town.members[pa[2]]
 			if member then
 				town:remove_resident(member)
 				return true, table.concat({"Kicked " .. member.name, " from the town."})
 			else
-				return false, table.concat({"There is no player named '", paramv[2], "'."})
+				return false, table.concat({"There is no player named '", pa[2], "'."})
 			end
 		end
 	end
-	if paramv[1] == "rank" then
+	if pa[1] == "rank" then
 		local town = resident.town
 
 		if not town then
@@ -688,25 +686,25 @@ function (player_name, params)
 			return false, "Only mayors or comayors can set ranks!"
 		end
 
-		-- paramv[2] is "add" or "remove"
-		if paramv[3] then
-			if paramv[3] == resident.name and has_flag(resident.flags, towny.RESIDENT_MAYOR) then
+		-- pa[2] is "add" or "remove"
+		if pa[3] then
+			if pa[3] == resident.name and has_flag(resident.flags, towny.RESIDENT_MAYOR) then
 				return false, "You are the mayor. There's no need to rank yourself!"
 			end
 
-			local res = town.members[paramv[3]]
+			local res = town.members[pa[3]]
 
 			if not res then
-				return false, paramv[3] .. " is not in your town."
+				return false, pa[3] .. " is not in your town."
 			end
 
-			if paramv[4] then
-				local flag = towny.registered_resident_flags[paramv[4]]
+			if pa[4] then
+				local flag = towny.registered_resident_flags[pa[4]]
 				if flag then
-				if paramv[2] == "add" then
+				if pa[2] == "add" then
 					res:add_flag(flag)
 					return true
-				elseif paramv[2] == "remove" then
+				elseif pa[2] == "remove" then
 					res:remove_flag(flag)
 					return true
 				end
@@ -715,7 +713,7 @@ function (player_name, params)
 		end
 	end
 
-	if paramv[1] == "here" then
+	if pa[1] == "here" then
 		local block = towny.get_block_by_pos(player_pos)
 		if block then
 			return true, create_town_info_str(block.town)
@@ -724,7 +722,7 @@ function (player_name, params)
 		end
 	end
 
-	if paramv[1] == "spawn" then
+	if pa[1] == "spawn" then
 		local town = resident.town
 		if not town then
 			return false, "You don't have a town!"
@@ -736,7 +734,7 @@ function (player_name, params)
 		return true
 	end
 
-	if paramv[1] == "trust" then
+	if pa[1] == "trust" then
 		local town = resident.town
 		if not town then
 			return false, "You don't have a town!"
@@ -745,25 +743,25 @@ function (player_name, params)
 			return false, "You don't own this town."
 		end
 
-		if paramv[2] == "add" then
-			if paramv[3] then
-				local res = towny.residents[paramv[3]]
+		if pa[2] == "add" then
+			if pa[3] then
+				local res = towny.residents[pa[3]]
 				if res then
 					town.trusted[res.name] = res
 					return true
 				else
-					return false, table.concat({"There is no player named '", paramv[3], "'."})
+					return false, table.concat({"There is no player named '", pa[3], "'."})
 				end
 			end
 		end
-		if paramv[2] == "remove" then
-			if paramv[3] then
-				local res = town.trusted[paramv[3]]
+		if pa[2] == "remove" then
+			if pa[3] then
+				local res = town.trusted[pa[3]]
 				if res then
 					town.trusted[res.name] = nil
 					return true
 				else
-					return false, table.concat({"'", paramv[3], "' is not on the trusted list."})
+					return false, table.concat({"'", pa[3], "' is not on the trusted list."})
 				end
 			end
 		end
@@ -771,11 +769,11 @@ function (player_name, params)
 
 
 	-- always have this code last
-	local town = towny.get_town_by_name(paramv[1])
+	local town = towny.get_town_by_name(pa[1])
 	if town then
 		return true, create_town_info_str(town)
 	else
-		return false, table.concat({"There's no town named '", paramv[1], "'."})
+		return false, table.concat({"There's no town named '", pa[1], "'."})
 	end
 
 	return false
@@ -799,10 +797,10 @@ function (player_name, params)
 
 	local player_pos = towny.get_player_pos(player)
 
-	local paramc, paramv = get_paramc_and_paramv(params)
+	local pa = get_param_array(params)
 	local resident = towny.residents[player_name]
 
-	if paramv[1]:len() == 0 then
+	if pa[1]:len() == 0 then
 		local block = towny.get_block_by_pos(player_pos)
 		if not block then
 			return false, "There is no block here."
@@ -828,7 +826,7 @@ function (player_name, params)
 		return true, table.concat(str)
 	end
 
-	if paramv[1] == "trust" then
+	if pa[1] == "trust" then
 		local block = towny.get_block_by_pos(player_pos)
 		if not block then
 			return false, "There is no block here."
@@ -840,31 +838,31 @@ function (player_name, params)
 			return false, "You don't own this block."
 		end
 
-		if paramv[2] == "add" then
-			if paramv[3] then
-				local res = towny.residents[paramv[3]]
+		if pa[2] == "add" then
+			if pa[3] then
+				local res = towny.residents[pa[3]]
 				if res then
 					block.trusted[res.name] = res
 					return true
 				else
-					return false, table.concat({"There is no player named '", paramv[3], "'."})
+					return false, table.concat({"There is no player named '", pa[3], "'."})
 				end
 			end
 		end
-		if paramv[2] == "remove" then
-			if paramv[3] then
-				local res = block.trusted[paramv[3]]
+		if pa[2] == "remove" then
+			if pa[3] then
+				local res = block.trusted[pa[3]]
 				if res then
 					block.trusted[res.name] = nil
 					return true
 				else
-					return false, table.concat({"'", paramv[3], "' is not on the trusted list."})
+					return false, table.concat({"'", pa[3], "' is not on the trusted list."})
 				end
 			end
 		end
 	end
 
-	if paramv[1] == "set" then
+	if pa[1] == "set" then
 		local block = towny.get_block_by_pos(player_pos)
 		if not block then
 			return false, "There is no block here."
@@ -874,14 +872,14 @@ function (player_name, params)
 			return false, "You don't own this block or this town."
 		end
 
-		if paramv[2] == "perm" then
-			if process_perm_command(paramv, block) then
+		if pa[2] == "perm" then
+			if process_perm_command(pa, block) then
 				return true
 			end
 		end
-		if paramv[2] == "owner" then
-			if paramv[3] then
-				local res = towny.residents[paramv[3]]
+		if pa[2] == "owner" then
+			if pa[3] then
+				local res = towny.residents[pa[3]]
 				if res.name == block.owner then
 					return false, res.name .. " already owns this plot."
 				end
@@ -890,16 +888,16 @@ function (player_name, params)
 					block:set_owner(res.name)
 					return true
 				else
-					return false, table.concat({"There is no player named '", paramv[3], "'."})
+					return false, table.concat({"There is no player named '", pa[3], "'."})
 				end
 			else
 				block:set_owner("")
 				return true
 			end
 		end
-		if paramv[2] == "name" then
-			if paramv[3] then
-				block.name = paramv[3]
+		if pa[2] == "name" then
+			if pa[3] then
+				block.name = pa[3]
 			else
 				block.name = ""
 			end
@@ -907,7 +905,7 @@ function (player_name, params)
 		end
 	end
 
-	if paramv[1] == "show" then
+	if pa[1] == "show" then
 		local block = towny.get_block_by_pos(player_pos)
 		if not block then
 			return false, "There is no block here."
@@ -917,7 +915,7 @@ function (player_name, params)
 		return true
 	end
 
-	if paramv[1] == "forsale" or paramv[1] == "fs" then
+	if pa[1] == "forsale" or pa[1] == "fs" then
 		local block = towny.get_block_by_pos(player_pos)
 		if not has_block_access(block, player_name) then
 			return false, "You don't own this block or this town."
@@ -930,7 +928,7 @@ function (player_name, params)
 		return true
 	end
 
-	if paramv[1] == "notforsale" or paramv[1] == "nfs" then
+	if pa[1] == "notforsale" or pa[1] == "nfs" then
 		local block = towny.get_block_by_pos(player_pos)
 		if not has_block_access(block, player_name) then
 			return false, "You don't own this block or this town."
@@ -943,7 +941,7 @@ function (player_name, params)
 		return true
 	end
 
-	if paramv[1] == "claim" then
+	if pa[1] == "claim" then
 		local block = towny.get_block_by_pos(player_pos)
 		if not has_flag(block.flags, towny.BLOCK_FORSALE) then
 			return false, "This plot is not for sale!"
@@ -961,7 +959,7 @@ function (player_name, params)
 		return true
 	end
 
-	if paramv[1] == "unclaim" then
+	if pa[1] == "unclaim" then
 		local block = towny.get_block_by_pos(player_pos)
 		if block.owner ~= player_name then
 			return false, "You don't own this plot."
@@ -970,7 +968,7 @@ function (player_name, params)
 		return true
 	end
 
-	if paramv[1] == "evict" then
+	if pa[1] == "evict" then
 		local block = towny.get_block_by_pos(player_pos)
 
 		if not (block.town.members[player_name] and has_any_flags(resident.flags, towny.RESIDENT_MAYOR + towny.RESIDENT_COMAYOR)) then
@@ -1000,16 +998,16 @@ function (player_name, params)
 
 	local player_pos = towny.get_player_pos(player)
 
-	local paramc, paramv = get_paramc_and_paramv(params)
+	local pa = get_param_array(params)
 	local resident = towny.residents[player_name]
 
-	if paramv[1] == "invite" then
+	if pa[1] == "invite" then
 		if resident.town then
 			return false, "You're already in a town!"
 		end
-		if paramv[2] == "accept" then
-			if paramv[3] then
-				local town = towny.get_town_by_name(paramv[3])
+		if pa[2] == "accept" then
+			if pa[3] then
+				local town = towny.get_town_by_name(pa[3])
 				if town then
 					if not town.invites[player_name] then
 						return false, "You were not invited to this town."
@@ -1019,13 +1017,13 @@ function (player_name, params)
 					town.invites[player_name] = nil
 					return true, table.concat({"You have joined the town of ", town.name, "!"})
 				else
-					return false, table.concat({"There is no town named '", paramv[3], "'."})
+					return false, table.concat({"There is no town named '", pa[3], "'."})
 				end
 			end
 		end
-		if paramv[2] == "deny" then
-			if paramv[3] then
-				local town = towny.get_town_by_name(paramv[3])
+		if pa[2] == "deny" then
+			if pa[3] then
+				local town = towny.get_town_by_name(pa[3])
 				if town then
 					if not town.invites[player_name] then
 						return false, "You were not invited to this town."
@@ -1034,11 +1032,11 @@ function (player_name, params)
 					town.invites[player_name] = nil
 					return true, "You have denied the invite."
 				else
-					return false, table.concat({"There is no town named '", paramv[3], "'."})
+					return false, table.concat({"There is no town named '", pa[3], "'."})
 				end
 			end
 		end
-		if paramv[2] == "list" then
+		if pa[2] == "list" then
 			local str = {}
 			for i = 1, #towny.town_array do
 				local town = towny.town_array[i]
@@ -1052,11 +1050,11 @@ function (player_name, params)
 			return true, table.concat(str, ", ")
 		end
 	end
-	if paramv[1] == "join" then
+	if pa[1] == "join" then
 		if resident.town then
 			return false, "You're already in a town!"
 		end
-		local town = towny.get_town_by_name(paramv[2])
+		local town = towny.get_town_by_name(pa[2])
 		if town then
 			if has_flag(town.flags, towny.TOWN_OPEN) then
 				town:add_resident(resident)
@@ -1065,14 +1063,14 @@ function (player_name, params)
 				return false, "You have to be invited to this town."
 			end
 		else
-			return false, table.concat({"There is no town named '", paramv[2], "'."})
+			return false, table.concat({"There is no town named '", pa[2], "'."})
 		end
 	end
 
-	if paramv[1] == "set" then
-		if paramv[2] == "nickname" then
-			if paramv[3] then
-				resident.nickname = paramv[3]
+	if pa[1] == "set" then
+		if pa[2] == "nickname" then
+			if pa[3] then
+				resident.nickname = pa[3]
 			else
 				resident.nickname = ""
 			end
