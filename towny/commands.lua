@@ -233,9 +233,8 @@ function (player_name, params)
 	if pa[1]:len() == 0 then
 		-- TODO: towny info
 		return true, "townyadmin"
-	end
 
-	if pa[1] == "delete" then
+	elseif pa[1] == "delete" then
 
 		-- 'delete I WANT TO DELETE ALL TOWNY DATA' is 8 words
 		if #pa > 7 then
@@ -343,15 +342,12 @@ function (player_name, params)
 		end
 
 		return true, create_town_info_str(town)
-	end
 
-
-	if pa[1] == "help" then
+	elseif pa[1] == "help" then
 		-- TODO: help
 		return true, "help" --print_help(pr2)
-	end
 
-	if pa[1] == "show" then
+	elseif pa[1] == "show" then
 		local town
 		if pa[2] then
 			town = towny.get_town_by_name(pa[2])
@@ -368,9 +364,8 @@ function (player_name, params)
 		end
 		resident.town:visualize(resident.name)
 		return true
-	end
 
-	if pa[1] == "claim" then
+	elseif pa[1] == "claim" then
 		local town = resident.town
 		if not town then
 			return false, "You don't have a town!"
@@ -400,9 +395,8 @@ function (player_name, params)
 		block:visualize(player_name)
 
 		return true, table.concat({"Successfully claimed block ", block.blockpos:to_string(), "."})
-	end
 
-	if pa[1] == "unclaim" then
+	elseif pa[1] == "unclaim" then
 		if not resident.town then
 			return false, "You don't have a town!"
 		end
@@ -426,9 +420,8 @@ function (player_name, params)
 		block:delete()
 
 		return true, str 
-	end
 
-	if pa[1] == "new" then
+	elseif pa[1] == "new" then
 		if pa[2] then
 			if resident.town then
 				return false, "You're already in a town!" 
@@ -469,9 +462,8 @@ function (player_name, params)
 
 			return true, "Your town has successfully been founded!"
 		end
-	end
 
-	if pa[1] == "delete" then
+	elseif pa[1] == "delete" then
 
 		local town = resident.town
 		if not town then
@@ -490,9 +482,8 @@ function (player_name, params)
 		end
 
 		return false, "Warning: this will permanently delete your town. Everything protected will be wilderness. Please run again with 'yes' after the command to confirm."
-	end
 
-	if pa[1] == "set" then
+	elseif pa[1] == "set" then
 		local town = resident.town
 		if not town then
 			return false, "You don't have a town!"
@@ -570,9 +561,7 @@ function (player_name, params)
 			return true
 		end
 
-	end
-
-	if pa[1] == "toggle" then
+	elseif pa[1] == "toggle" then
 		town = resident.town
 		if not town then
 			return false, "You don't have a town!"
@@ -589,9 +578,8 @@ function (player_name, params)
 				return true
 			end
 		end
-	end
 
-	if pa[1] == "invite" then
+	elseif pa[1] == "invite" then
 		town = resident.town
 		if not town then
 			return false, "You don't have a town!"
@@ -640,9 +628,8 @@ function (player_name, params)
 		else
 			return false, table.concat({"There is no player named '", pa[2], "'."})
 		end
-	end
 
-	if pa[1] == "leave" then
+	elseif pa[1] == "leave" then
 		local town = resident.town
 		if not town then
 			return false, "You don't have a town!"
@@ -656,9 +643,8 @@ function (player_name, params)
 		local str = table.concat({"You have left the town of ", town.name, "."})
 		town:remove_resident(resident)
 		return true, str
-	end
 
-	if pa[1] == "kick" then
+	elseif pa[1] == "kick" then
 		local town = resident.town
 
 		if not has_any_flags(resident.flags, towny.RESIDENT_MAYOR + towny.RESIDENT_COMAYOR) then
@@ -674,8 +660,8 @@ function (player_name, params)
 				return false, table.concat({"There is no player named '", pa[2], "'."})
 			end
 		end
-	end
-	if pa[1] == "rank" then
+
+	elseif pa[1] == "rank" then
 		local town = resident.town
 
 		if not town then
@@ -711,18 +697,16 @@ function (player_name, params)
 				end
 			end
 		end
-	end
 
-	if pa[1] == "here" then
+	elseif pa[1] == "here" then
 		local block = towny.get_block_by_pos(player_pos)
 		if block then
 			return true, create_town_info_str(block.town)
 		else
 			return true, "There is no town here."
 		end
-	end
 
-	if pa[1] == "spawn" then
+	elseif pa[1] == "spawn" then
 		local town = resident.town
 		if not town then
 			return false, "You don't have a town!"
@@ -732,9 +716,8 @@ function (player_name, params)
 		player:set_look_vertical(town.look_vertical)
 		player:set_look_horizontal(town.look_horizontal)
 		return true
-	end
 
-	if pa[1] == "trust" then
+	elseif pa[1] == "trust" then
 		local town = resident.town
 		if not town then
 			return false, "You don't have a town!"
@@ -765,15 +748,14 @@ function (player_name, params)
 				end
 			end
 		end
-	end
-
-
-	-- always have this code last
-	local town = towny.get_town_by_name(pa[1])
-	if town then
-		return true, create_town_info_str(town)
 	else
-		return false, table.concat({"There's no town named '", pa[1], "'."})
+		-- always have this code last
+		local town = towny.get_town_by_name(pa[1])
+		if town then
+			return true, create_town_info_str(town)
+		else
+			return false, table.concat({"There's no town named '", pa[1], "'."})
+		end
 	end
 
 	return false
@@ -824,9 +806,8 @@ function (player_name, params)
 		str[#str + 1] = create_perms_str(block.perms)
 
 		return true, table.concat(str)
-	end
 
-	if pa[1] == "trust" then
+	elseif pa[1] == "trust" then
 		local block = towny.get_block_by_pos(player_pos)
 		if not block then
 			return false, "There is no block here."
@@ -860,9 +841,8 @@ function (player_name, params)
 				end
 			end
 		end
-	end
 
-	if pa[1] == "set" then
+	elseif pa[1] == "set" then
 		local block = towny.get_block_by_pos(player_pos)
 		if not block then
 			return false, "There is no block here."
@@ -903,9 +883,8 @@ function (player_name, params)
 			end
 			return true
 		end
-	end
 
-	if pa[1] == "show" then
+	elseif pa[1] == "show" then
 		local block = towny.get_block_by_pos(player_pos)
 		if not block then
 			return false, "There is no block here."
@@ -913,9 +892,8 @@ function (player_name, params)
 
 		block:visualize(player_name)
 		return true
-	end
 
-	if pa[1] == "forsale" or pa[1] == "fs" then
+	elseif pa[1] == "forsale" or pa[1] == "fs" then
 		local block = towny.get_block_by_pos(player_pos)
 		if not has_block_access(block, player_name) then
 			return false, "You don't own this block or this town."
@@ -926,9 +904,8 @@ function (player_name, params)
 
 		block:add_flag(towny.BLOCK_FORSALE)
 		return true
-	end
 
-	if pa[1] == "notforsale" or pa[1] == "nfs" then
+	elseif pa[1] == "notforsale" or pa[1] == "nfs" then
 		local block = towny.get_block_by_pos(player_pos)
 		if not has_block_access(block, player_name) then
 			return false, "You don't own this block or this town."
@@ -939,9 +916,8 @@ function (player_name, params)
 
 		block:remove_flag(towny.BLOCK_FORSALE)
 		return true
-	end
 
-	if pa[1] == "claim" then
+	elseif pa[1] == "claim" then
 		local block = towny.get_block_by_pos(player_pos)
 		if not has_flag(block.flags, towny.BLOCK_FORSALE) then
 			return false, "This plot is not for sale!"
@@ -957,18 +933,16 @@ function (player_name, params)
 		block:remove_flag(towny.BLOCK_FORSALE)
 		block:set_owner(player_name)
 		return true
-	end
 
-	if pa[1] == "unclaim" then
+	elseif pa[1] == "unclaim" then
 		local block = towny.get_block_by_pos(player_pos)
 		if block.owner ~= player_name then
 			return false, "You don't own this plot."
 		end
 		block:set_owner("")
 		return true
-	end
 
-	if pa[1] == "evict" then
+	elseif pa[1] == "evict" then
 		local block = towny.get_block_by_pos(player_pos)
 
 		if not (block.town.members[player_name] and has_any_flags(resident.flags, towny.RESIDENT_MAYOR + towny.RESIDENT_COMAYOR)) then
@@ -1049,8 +1023,8 @@ function (player_name, params)
 			end
 			return true, table.concat(str, ", ")
 		end
-	end
-	if pa[1] == "join" then
+
+	elseif pa[1] == "join" then
 		if resident.town then
 			return false, "You're already in a town!"
 		end
@@ -1065,9 +1039,8 @@ function (player_name, params)
 		else
 			return false, table.concat({"There is no town named '", pa[2], "'."})
 		end
-	end
 
-	if pa[1] == "set" then
+	elseif pa[1] == "set" then
 		if pa[2] == "nickname" then
 			if pa[3] then
 				resident.nickname = pa[3]
