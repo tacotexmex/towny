@@ -215,6 +215,30 @@ local function create_town_info_str(town)
 	return table.concat(str)
 end
 
+local function create_resident_info_str(resident)
+	local str = {}
+
+	str[#str + 1] = resident:get_display_name()
+	str[#str + 1] = "\n"
+	str[#str + 1] = "Name: "
+	str[#str + 1] = resident.name
+	str[#str + 1] = "\n"
+	if resident.nickname ~= "" then
+		str[#str + 1] = "Nickname: "
+		str[#str + 1] = resident.nickname
+		str[#str + 1] = "\n"
+	end
+	str[#str + 1] = "Town: "
+	if resident.town then
+		str[#str + 1] = resident.town.name
+	else
+		str[#str + 1] = "(none)"
+	end
+	str[#str + 1] = "\n"
+
+	return table.concat(str)
+end
+
 -- Commands
 
 minetest.register_chatcommand("townyadmin", {
@@ -986,7 +1010,10 @@ function (player_name, params)
 	local pa = get_param_array(params)
 	local resident = towny.residents[player_name]
 
-	if pa[1] == "invite" then
+	if pa[1]:len() == 0 then
+		return true, create_resident_info_str(resident)
+
+	elseif pa[1] == "invite" then
 		if resident.town then
 			return false, "You're already in a town!"
 		end
@@ -1060,7 +1087,16 @@ function (player_name, params)
 			end
 			return true
 		end
+	else
+		-- always have this code last
+		local res = towny.residents[pa[1]]
+		if res then
+			return true, create_resident_info_str(res)
+		else
+			return false, table.concat({"There's no resident named '", pa[1], "'."})
+		end
 	end
+
 
 	return false
 end})
