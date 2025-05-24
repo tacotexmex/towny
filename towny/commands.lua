@@ -136,12 +136,15 @@ end
 local function create_perms_str(perms)
 	local str = {}
 
-	for i = 1, #towny.registered_groups do
-		str[#str + 1] = first_to_upper(towny.registered_groups[i])
-		str[#str + 1] = "\n"
-		for j = 1, #towny.registered_perms do
+	for i = 1, #towny.registered_perms do
+		str[#str + 1] = first_to_upper(towny.registered_perms[i])
+		-- imitate tabs
+		for k = 1, 16 - towny.registered_perms[i]:len() do
+			str[#str + 1] = " "
+		end
+		for j = 1, #towny.registered_groups do
 			if has_flag(perms, towny.perm_array[i][j]) then
-				str[#str + 1] = towny.registered_perms[j]:sub(1, 1)
+				str[#str + 1] = towny.registered_groups[j]:sub(1, 1)
 			else
 				str[#str + 1] = "-"
 			end
@@ -208,9 +211,6 @@ local function create_town_info_str(town)
 	str[#str + 1] = "Claimblocks: "
 	str[#str + 1] = #town
 	str[#str + 1] = "\n"
-
-	str[#str + 1] = "Town Permissions:\n"
-	str[#str + 1] = create_perms_str(town.perms)
 
 	return table.concat(str)
 end
@@ -314,7 +314,7 @@ local function get_registered_flags_params_str(registered_names)
 end
 
 minetest.register_chatcommand("town", {
-	params = table.concat({"[<town> | (show [<town>]) | here | spawn | claim | unclaim | (new <town name>) | delete | (set (perm ",
+	params = table.concat({"[<town> | (show [<town>]) | here | spawn | claim | unclaim | perm | (new <town name>) | delete | (set (perm ",
 		get_perm_params_str(),
 		") | (mayor <name>) | spawn | homeblock) | (toggle ",
 		get_registered_flags_params_str(towny.registered_town_flags),
@@ -561,6 +561,13 @@ function (player_name, params)
 			return true
 		end
 
+	elseif pa[1] == "perm" then
+		town = resident.town
+		if not town then
+			return false, "You don't have a town!"
+		end
+		return true, "Town Permissions:\n" .. create_perms_str(town.perms)
+
 	elseif pa[1] == "toggle" then
 		town = resident.town
 		if not town then
@@ -802,9 +809,6 @@ function (player_name, params)
 		str[#str + 1] = table.concat(trusted_str, " ")
 		str[#str + 1] = "]\n"
 
-		str[#str + 1] = "Block permissions:\n"
-		str[#str + 1] = create_perms_str(block.perms)
-
 		return true, table.concat(str)
 
 	elseif pa[1] == "trust" then
@@ -883,6 +887,13 @@ function (player_name, params)
 			end
 			return true
 		end
+
+	elseif pa[1] == "perm" then
+		local block = towny.get_block_by_pos(player_pos)
+		if not block then
+			return false, "There is no block here."
+		end
+		return true, "Block Permissions:\n" .. create_perms_str(block.perms)
 
 	elseif pa[1] == "show" then
 		local block = towny.get_block_by_pos(player_pos)
