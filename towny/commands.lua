@@ -261,6 +261,14 @@ local function create_resident_info_str(resident)
 	return table.concat(str)
 end
 
+local function is_invalid_input(str)
+	if str:len() > 64 then
+		return true
+	end
+
+	return false
+end
+
 -- Commands
 
 minetest.register_chatcommand("townyadmin", {
@@ -520,6 +528,10 @@ function (player_name, params)
 				return false, "There's already a town here!"
 			end
 
+			if is_invalid_input(pa[2]) then
+				return false, "Invalid name."
+			end
+
 			if towny.get_town_by_name(pa[2]) then
 				return false, table.concat({"There's already a town named '", pa[2], "'."})
 			end
@@ -650,6 +662,10 @@ function (player_name, params)
 		end
 		if pa[2] == "name" then
 			if pa[3] then
+				if is_invalid_input(pa[3]) then
+					return false, "Invalid name."
+				end
+
 				if towny.get_town_by_name(pa[3]) then
 					return false, "There is already a town with this name."
 				end
@@ -980,6 +996,10 @@ function (player_name, params)
 		end
 		if pa[2] == "name" then
 			if pa[3] then
+				if is_invalid_input(pa[3]) then
+					return false, "Invalid name."
+				end
+
 				block.name = pa[3]
 			else
 				block.name = ""
@@ -1156,6 +1176,10 @@ function (player_name, params)
 	elseif pa[1] == "set" then
 		if pa[2] == "nickname" then
 			if pa[3] then
+				if is_invalid_input(pa[3]) then
+					return false, "Invalid name."
+				end
+
 				resident.nickname = pa[3]
 			else
 				resident.nickname = ""
