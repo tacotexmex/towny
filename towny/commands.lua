@@ -338,7 +338,7 @@ local function get_registered_flags_params_str(registered_names)
 end
 
 minetest.register_chatcommand("town", {
-	params = table.concat({"[<town> | (show [<town>]) | here | spawn | claim | unclaim | perm | (new <town name>) | delete | (set (perm ",
+	params = table.concat({"[<town> | (show [<town>]) | here | spawn | (claim [above | below]) | (unclaim [above | below]) | perm | (new <town name>) | delete | (set (perm ",
 		get_perm_params_str(),
 		") | (mayor <name>) | spawn | homeblock) | (toggle ",
 		get_registered_flags_params_str(towny.registered_town_flags),
@@ -395,13 +395,25 @@ function (player_name, params)
 			return false, "You don't have a town!"
 		end
 
-		if towny.get_block_by_pos(player_pos) then
+		if not has_any_flags(resident.flags, towny.RESIDENT_MAYOR + towny.RESIDENT_COMAYOR) then
+			return false, "Only mayors can claim blocks."
+		end
+
+		local pos = player_pos:copy()
+
+		if pa[2] == "above" then
+			pos.y = pos.y + towny.settings.town_block_size
+		elseif pa[2] == "below" then
+			pos.y = pos.y - towny.settings.town_block_size
+		end
+
+		if towny.get_block_by_pos(pos) then
 
 			return false, "This area is already claimed!"
 		end
 
 		if not towny.settings.vertical_towns then
-		local block = towny.exists_block_at_x_z(player_pos)
+		local block = towny.exists_block_at_x_z(pos)
 		if block then
 			if town ~= block.town then
 				return false, "There is already a town above or below here."
@@ -410,11 +422,11 @@ function (player_name, params)
 		end
 
 		-- check if the new block would border the town
-		if not towny.pos_borders_townblock(player_pos, town) then
+		if not towny.pos_borders_townblock(pos, town) then
 			return false, "You are too far away from your town."
 		end
 
-		local block = towny.block.new(player_pos, town)
+		local block = towny.block.new(pos, town)
 
 		block:visualize(player_name)
 
@@ -425,7 +437,19 @@ function (player_name, params)
 			return false, "You don't have a town!"
 		end
 
-		local block = towny.get_block_by_pos(player_pos)
+		if not has_any_flags(resident.flags, towny.RESIDENT_MAYOR + towny.RESIDENT_COMAYOR) then
+			return false, "Only mayors can unclaim blocks."
+		end
+
+		local pos = player_pos:copy()
+
+		if pa[2] == "above" then
+			pos.y = pos.y + towny.settings.town_block_size
+		elseif pa[2] == "below" then
+			pos.y = pos.y - towny.settings.town_block_size
+		end
+
+		local block = towny.get_block_by_pos(pos)
 
 		if not block then
 			return false, "This area is not claimed."
