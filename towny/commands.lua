@@ -272,7 +272,7 @@ end
 -- Commands
 
 minetest.register_chatcommand("townyadmin", {
-	params = "[delete]",
+	params = "[delete | unclaim | (town <town name> delete | spawn | (rename <town name>) | (set spawn | homeblock))]",
 	description = "Advanced settings for towny admins. (WIP)",
 	privs = {townyadmin = true},
 	func =
@@ -282,11 +282,17 @@ function (player_name, params)
 	local player = minetest.get_player_by_name(player_name)
 	if not player then return false, "Can't run command on behalf of offline player." end
 
+	local player_pos = towny.get_player_pos(player)
+
 	local pa = get_param_array(params)
 
 	if pa[1]:len() == 0 then
-		-- TODO: towny info
-		return true, "townyadmin"
+		-- TODO: more towny info
+		local str = {}
+		str[#str + 1] = "Lua memory usage: "
+		str[#str + 1] = collectgarbage("count")
+		str[#str + 1] = "kb"
+		return true, table.concat(str)
 
 	elseif pa[1] == "delete" then
 
@@ -306,6 +312,90 @@ function (player_name, params)
 		end
 
 		return false, "WARNING: This will PERMANENTLY DELETE ALL TOWNY DATA for this server! The data would be wiped and the server would shut down. Please run this command again with 'I WANT TO DELETE ALL TOWNY DATA' without the ' quotes in all caps typed after it."
+
+	elseif pa[1] == "town" then
+		if pa[2] then
+			town = towny.get_town_by_name(pa[2])
+			if not town then
+				return false, table.concat({"There is no town named '", pa[2], "'."})
+			end
+
+			if pa[3] == "delete" then
+				town:delete()
+				return true, "Town deleted."
+
+			elseif pa[3] == "rename" then
+				if not pa[4] then
+					return false, "Name cannot be blank."
+				end
+
+				if is_invalid_input(pa[4]) then
+					return false, "Invalid name."
+				end
+
+				if towny.get_town_by_name(pa[4]) then
+					return false, "There is already a town with this name."
+				end
+				town.name = pa[4]
+				return true, "Town renamed."
+
+			elseif pa[3] == "spawn" then
+				player:set_pos(town.pos)
+				player:set_look_vertical(town.look_vertical)
+				player:set_look_horizontal(town.look_horizontal)
+				return true
+
+			elseif pa[3] == "set" then
+				if pa[4] == "spawn" then
+					local pos = player:get_pos():copy()
+					local block = towny.get_block_by_pos(pos)
+					if not block or not has_flag(block.flags, towny.BLOCK_HOMEBLOCK) then
+						return false, "You can't set the town spawn outside the homeblock."
+					end
+					if block.town ~= town then
+						return false, table.concat({"This block is not part of ", town.name, "!"})
+					end
+
+					town.pos = pos
+					town.look_vertical = player:get_look_vertical()
+					town.look_horizontal = player:get_look_horizontal()
+					return true, "Set spawn."
+				end
+				if pa[4] == "homeblock" then
+
+					local pos = player:get_pos():copy()
+					local block = towny.get_block_by_pos(pos)
+					if not block then
+						return false, "There is no block here."
+					end
+					if block.town ~= town then
+						return false, table.concat({"This block is not part of ", town.name, "!"})
+					end
+
+					for i = 1, #town do
+						if has_flag(town[i].flags, towny.BLOCK_HOMEBLOCK) then
+							town[i]:remove_flag(towny.BLOCK_HOMEBLOCK)
+							break
+						end
+					end
+
+					block:add_flag(towny.BLOCK_HOMEBLOCK)
+					town.homeblock = block
+					town.pos = pos
+					town.look_vertical = player:get_look_vertical()
+					town.look_horizontal = player:get_look_horizontal()
+					return true, "Set homeblock."
+				end
+			end
+		end
+	elseif pa[1] == "unclaim" then
+		local block = towny.get_block_by_pos(player_pos)
+		if has_flag(block.flags, towny.BLOCK_HOMEBLOCK) then
+			return false, "You can not unclaim the homeblock."
+		end
+
+		block:delete()
+		return true, "Block unclaimed."
 	end
 
 	return false
@@ -368,7 +458,7 @@ local function get_registered_flags_params_str(registered_names)
 end
 
 minetest.register_chatcommand("town", {
-	params = table.concat({"[<town> | (show [<town>]) | here | spawn | (claim [above | below]) | (unclaim [above | below]) | perm | (new <town name>) | delete | (set (perm ",
+	params = table.concat({"[<town> | (show [<town>]) | here | spawn | list | (claim [above | below]) | (unclaim [above | below]) | perm | (new <town name>) | delete | (set (perm ",
 		get_perm_params_str(),
 		") | (mayor <name>) | spawn | homeblock | (name <town name>)) | (toggle ",
 		get_registered_flags_params_str(towny.registered_town_flags),
@@ -418,6 +508,14 @@ function (player_name, params)
 		end
 		resident.town:visualize(resident.name)
 		return true
+
+	elseif pa[1] == "list" then
+		local str = {}
+		local ta = towny.town_array
+		for i = 1, #ta do
+			str[#str + 1] = ta[i].name
+		end
+		return true, table.concat(str, ", ")
 
 	elseif pa[1] == "claim" then
 		local town = resident.town
@@ -1107,6 +1205,13 @@ function (player_name, params)
 
 	if pa[1]:len() == 0 then
 		return true, create_resident_info_str(resident)
+
+	elseif pa[1] == "list" then
+		local str = {}
+		for name, _ in pairs(towny.residents) do
+			str[#str + 1] = name
+		end
+		return true, table.concat(str, ", ")
 
 	elseif pa[1] == "invite" then
 		if resident.town then
