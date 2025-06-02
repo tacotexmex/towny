@@ -1188,7 +1188,8 @@ function (player_name, params)
 end})
 
 minetest.register_chatcommand("resident", {
-	description = "Resident commands. Run /resident help for more information.",
+	params = "[list | (invite (accept <town name>) | (deny <town name>) | list) | (join <town name>) | (set nickname <name>)]",
+	description = "Resident commands.",
 	privs = {towny = true},
 	func =
 
