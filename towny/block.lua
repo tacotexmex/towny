@@ -360,7 +360,7 @@ end
 
 local flags = towny.RESIDENT_MAYOR + towny.RESIDENT_COMAYOR
 -- TODO: report protection violation
-function towny.is_protection_violation(block, player, perm)
+function towny.is_protection_violation(block, player, permtype)
 	local name = player:get_player_name()
 	local is_trusted = false
 	local is_member = false
@@ -378,21 +378,21 @@ function towny.is_protection_violation(block, player, perm)
 	end
 	if trusted[name] then
 		is_trusted = true
-		if has_flag(block.perms, perm_array[towny.GROUP_TRUSTED][perm]) then
+		if has_flag(block.perms, perm_array[towny.PERM_GROUP_TRUSTED][permtype]) then
 			return false
 		end
 	end
 
 	if block.town.members[name] then
 		is_member = true
-		if has_flag(block.perms, perm_array[towny.GROUP_RESIDENT][perm]) then
+		if has_flag(block.perms, perm_array[towny.PERM_GROUP_RESIDENT][permtype]) then
 			return false
 		end
 	end
 
 	-- TODO: more groups
 	if not (is_trusted or is_member) then
-		if has_flag(block.perms, perm_array[towny.GROUP_OUTSIDER][perm]) then
+		if has_flag(block.perms, perm_array[towny.PERM_GROUP_OUTSIDER][permtype]) then
 			return false
 		end
 	end
@@ -402,7 +402,6 @@ end
 
 local is_violation = towny.is_protection_violation
 
--- WIP: i'm trying to implement plot groups and permissions
 minetest.register_on_mods_loaded(function()
 	for itemname, itemdef in pairs(minetest.registered_items) do
 
@@ -419,14 +418,14 @@ minetest.register_on_mods_loaded(function()
 	local on_use_func = nil
 	local old_on_secondary_use = nil
 
-	local place_perm
+	local place_type = 0
 
 	-- if item is node
 	if itemdef.drawtype then
-		place_perm = towny.PERM_PLACE
+		place_type = towny.PERM_TYPE_PLACE
 	-- if item is tool
 	else
-		place_perm = towny.PERM_USE
+		place_type = towny.PERM_TYPE_USE
 	end
 	
 	if old_on_place then
@@ -436,7 +435,7 @@ minetest.register_on_mods_loaded(function()
 		local pos = minetest.get_pointed_thing_position(pointed_thing, true)
 		local block = towny.get_block_by_pos(pos)
 		if block then
-			if is_violation(block, placer, place_perm) then
+			if is_violation(block, placer, place_type) then
 
 			-- copied from builtin/game/item.lua, luanti 5.11.0
 			-- Call on_rightclick if the pointed node defines it
@@ -463,7 +462,7 @@ minetest.register_on_mods_loaded(function()
 	on_dig_func = function(pos, node, digger)
 		local block = towny.get_block_by_pos(pos)
 		if block then
-			if is_violation(block, digger, towny.PERM_DIG) then
+			if is_violation(block, digger, towny.PERM_TYPE_DIG) then
 				return false
 			end
 		end
@@ -479,7 +478,7 @@ minetest.register_on_mods_loaded(function()
 		local nodepos = minetest.get_pointed_thing_position(pointed_thing)
 		local block = towny.get_block_by_pos(nodepos)
 		if block then
-			if is_violation(block, clicker, towny.PERM_SWITCH) then
+			if is_violation(block, clicker, towny.PERM_TYPE_SWITCH) then
 				return nil
 			end
 		end
@@ -494,7 +493,7 @@ minetest.register_on_mods_loaded(function()
 		local pos = minetest.get_pointed_thing_position(pointed_thing, false)
 		local block = towny.get_block_by_pos(pos)
 		if block then
-			if is_violation(block, user, towny.PERM_USE) then
+			if is_violation(block, user, towny.PERM_TYPE_USE) then
 				return nil
 			end
 		end
@@ -508,7 +507,7 @@ minetest.register_on_mods_loaded(function()
 		local pos = minetest.get_pointed_thing_position(pointed_thing, false)
 		local block = towny.get_block_by_pos(pos)
 		if block then
-			if is_violation(block, user, towny.PERM_USE) then
+			if is_violation(block, user, towny.PERM_TYPE_USE) then
 				return nil
 			end
 		end

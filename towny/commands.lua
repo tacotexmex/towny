@@ -51,7 +51,7 @@ end
 
 local function process_group(group_id, pa, obj)
 	local group = towny.perm_array[group_id]
-	local rps = towny.registered_perms
+	local rts = towny.registered_types
 	local all_group_perms = towny.all_group_perms_array[group_id]
 
 	if pa[4] == "on" then
@@ -63,8 +63,8 @@ local function process_group(group_id, pa, obj)
 		return true
 	end
 
-	for i = 1, #rps do
-		if pa[4] == rps[i] then
+	for i = 1, #rts do
+		if pa[4] == rts[i] then
 			if pa[5] == "on" then
 				obj:add_perms(group[i])
 				return true
@@ -79,28 +79,28 @@ local function process_group(group_id, pa, obj)
 	return false
 end
 
-local function process_perm(perm_id, pa, obj)
-	local pa = towny.perm_array
+local function process_type(type_id, pa, obj)
+	local perm_array = towny.perm_array
 	local rgs = towny.registered_groups
-	local all_perm_perms = towny.all_perm_perms_array[perm_id]
+	local all_type_perms = towny.all_type_perms_array[type_id]
 
 	if pa[4] == "on" then
-		obj:add_perms(all_perm_perms)
+		obj:add_perms(all_type_perms)
 		return true
 	end
 	if pa[4] == "off" then
-		obj:remove_perms(all_perm_perms)
+		obj:remove_perms(all_type_perms)
 		return true
 	end
 
 	for i = 1, #rgs do
 		if pa[4] == rgs[i] then
 			if pa[5] == "on" then
-				obj:add_perms(pa[i][perm_id])
+				obj:add_perms(perm_array[i][type_id])
 				return true
 			end
 			if pa[5] == "off" then
-				obj:remove_perms(pa[i][perm_id])
+				obj:remove_perms(perm_array[i][type_id])
 				return true
 			end
 		end
@@ -109,9 +109,9 @@ local function process_perm(perm_id, pa, obj)
 	return false
 end
 
-local function process_perm_command(pa, obj)
-	local rg = towny.registered_groups
-	local rp = towny.registered_perms
+local function process_perms(pa, obj)
+	local rgs = towny.registered_groups
+	local rts = towny.registered_types
 
 	if pa[3] == "on" then
 		obj:add_perms(towny.ALL_PERMS)
@@ -123,16 +123,16 @@ local function process_perm_command(pa, obj)
 	end
 
 	local i
-	for i = 1, #rg do
-		if pa[3] == rg[i] then
+	for i = 1, #rgs do
+		if pa[3] == rgs[i] then
 			if process_group(i, pa, obj) then
 				return true
 			end
 		end
 	end
-	for i = 1, #rp do
-		if pa[3] == rp[i] then
-			if process_perm(i, pa, obj) then
+	for i = 1, #rts do
+		if pa[3] == rts[i] then
+			if process_type(i, pa, obj) then
 				return true
 			end
 		end
@@ -148,10 +148,10 @@ end
 local function create_perms_str(perms)
 	local str = {}
 
-	for i = 1, #towny.registered_perms do
-		str[#str + 1] = first_to_upper(towny.registered_perms[i])
+	for i = 1, #towny.registered_types do
+		str[#str + 1] = first_to_upper(towny.registered_types[i])
 		-- imitate tabs
-		for k = 1, 16 - towny.registered_perms[i]:len() do
+		for k = 1, 16 - towny.registered_types[i]:len() do
 			str[#str + 1] = " "
 		end
 		for j = 1, #towny.registered_groups do
@@ -433,17 +433,17 @@ local function get_registered_names_params_str(registered_names)
 end
 
 local function get_perm_params_str()
-	local perms_params_str = get_registered_names_params_str(towny.registered_perms)
+	local types_params_str = get_registered_names_params_str(towny.registered_types)
 	local groups_params_str = get_registered_names_params_str(towny.registered_groups)
 
 	return table.concat({"(on | off) | ((",
-		perms_params_str,
+		types_params_str,
 		" (on | off) | (",
 		groups_params_str,
 		" on | off)) | ((",
 		groups_params_str,
 		" (on | off) | (",
-		perms_params_str,
+		types_params_str,
 		" on | off))"})
 end
 
@@ -692,7 +692,7 @@ function (player_name, params)
 		end
 
 		if pa[2] == "perm" then
-			if process_perm_command(pa, town) then
+			if process_perms(pa, town) then
 				return true
 			end
 		end
@@ -1070,7 +1070,7 @@ function (player_name, params)
 		end
 
 		if pa[2] == "perm" then
-			if process_perm_command(pa, block) then
+			if process_perms(pa, block) then
 				return true
 			end
 		end
@@ -1150,7 +1150,7 @@ function (player_name, params)
 		if not has_flag(block.flags, towny.BLOCK_FORSALE) then
 			return false, "This plot is not for sale!"
 		end
-		if towny.is_protection_violation(block, player, towny.PERM_BUY) then
+		if towny.is_protection_violation(block, player, towny.PERM_TYPE_BUY) then
 			return false, "You aren't allowed to buy this plot."
 		end
 		if block.owner == player_name then

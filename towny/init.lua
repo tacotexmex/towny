@@ -28,19 +28,19 @@ towny = {
 
 	-- permission bit flags
 	-- groups are who can do things in a towny block,
-	-- perms are what they can do
+	-- types are what they can do
 	-- bit flags are assigned later
 
 	-- [group id, ex: `1`] = group name, ex: `"trusted"`
 	registered_groups = {},
-	-- [perm id, ex: `1`] = perm name, ex: `"place"`
-	registered_perms = {},
+	-- [type id, ex: `1`] = type name, ex: `"place"`
+	registered_types = {},
 	-- 2 dimensional array that stores perms.
-	-- perm_array[group id][perm id] = permission bit flag
+	-- perm_array[group id][type id] = permission bit flag
 	perm_array = {},
 
 	all_group_perms_array = {},
-	all_perm_perms_array = {},
+	all_type_perms_array = {},
 
 	-- all perms bit flags, initialized later
 	ALL_PERMS = 0,
@@ -147,11 +147,11 @@ end
 
 
 local perm_def = {NAME = "", name = ""}
-local rps = towny.registered_perms
+local rts = towny.registered_types
 local rgs = towny.registered_groups
 
-local function add_perm(name)
-	rps[#rps + 1] = name
+local function add_type(name)
+	rts[#rts + 1] = name
 end
 local function add_group(name)
 	rgs[#rgs + 1] = name
@@ -185,11 +185,11 @@ add_group("ally")
 --
 add_group("outsider")
 
-add_perm("place")
-add_perm("dig")
-add_perm("switch")
-add_perm("use")
-add_perm("buy")
+add_type("place")
+add_type("dig")
+add_type("switch")
+add_type("use")
+add_type("buy")
 
 towny.register_flag("resident", "mayor", true)
 towny.register_flag("resident", "comayor")
@@ -199,34 +199,34 @@ towny.register_flag("block", "forsale")
 
 towny.register_flag("town", "open")
 
--- initialize groups and perms
+-- initialize groups and types
 local bit_flag = 1
 local perm_array = towny.perm_array
 local i
 local j
 local all_perms = 0
 local agpa = towny.all_group_perms_array
-local appa = towny.all_perm_perms_array
+local atpa = towny.all_type_perms_array
 
 for i = 1, #rgs do
 	agpa[i] = 0
 end
-for i = 1, #rps do
-	appa[i] = 0
+for i = 1, #rts do
+	atpa[i] = 0
 end
 
 for i = 1, #rgs do
 	perm_array[i] = {}
 
-	towny["GROUP_" .. rgs[i]:upper()] = i
+	towny["PERM_GROUP_" .. rgs[i]:upper()] = i
 
-	for j = 1, #rps do
-		towny["PERM_" .. rps[j]:upper()] = j
+	for j = 1, #rts do
+		towny["PERM_TYPE_" .. rts[j]:upper()] = j
 
 		perm_array[i][j] = bit_flag
 		all_perms = all_perms + bit_flag
 		agpa[i] = agpa[i] + bit_flag
-		appa[j] = appa[j] + bit_flag
+		atpa[j] = atpa[j] + bit_flag
 
 		bit_flag = bit.lshift(bit_flag, 1)
 	end
@@ -234,8 +234,8 @@ end
 towny.ALL_PERMS = all_perms
 
 towny.default_perms =
-	towny.all_group_perms_array[towny.GROUP_TRUSTED] +
-	towny.all_group_perms_array[towny.GROUP_RESIDENT]
+	towny.all_group_perms_array[towny.PERM_GROUP_TRUSTED] +
+	towny.all_group_perms_array[towny.PERM_GROUP_RESIDENT]
 
 dofile(towny.modpath .. "/resident.lua")
 dofile(towny.modpath .. "/block.lua")
