@@ -1,6 +1,60 @@
 -- A township system for Minetest servers.
 -- The MIT License - 2024  Olivia May <olivia.may@tuta.io>
 
+local function update_data(data, class)
+	for k, v in pairs(class) do
+		if data[k] == nil then
+			if type(v) == "table" then
+				data[k] = table.copy(v)
+			else
+				data[k] = v
+			end
+		end
+	end
+end
+
+-- resident class constructor for when storage is loaded
+function towny.resident.new_from_data(data)
+	local class = towny.resident
+
+	setmetatable(data, class)
+
+	update_data(data, class)
+
+	return data
+end
+
+-- block class constructor for when storage is loaded
+function towny.block.new_from_data(data)
+	local class = towny.block
+
+	setmetatable(data, class)
+
+	data.blockpos = vector.new(data.blockpos.x, data.blockpos.y, data.blockpos.z)
+	data.pos_min = vector.new(data.pos_min.x, data.pos_min.y, data.pos_min.z)
+
+	update_data(data, class)
+
+	return data
+end
+
+-- town class constructor for when storage is loaded
+function towny.town.new_from_data(data)
+	local class = towny.town
+
+	setmetatable(data, class)
+
+	local pos = data.pos
+	data.pos = vector.new(pos.x, pos.y, pos.z)
+	for i = 1, #data do
+		towny.block.new_from_data(data[i])
+	end
+
+	update_data(data, class)
+
+	return data
+end
+
 local RESIDENT_DATA = 1
 local TOWN_DATA = 2
 

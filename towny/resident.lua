@@ -19,14 +19,6 @@ function towny.resident.new(player)
 	return resident
 end
 
--- resident class constructor for when storage is loaded
-function towny.resident.new_from_data(data)
-
-	setmetatable(data, towny.resident)
-
-	return data
-end
-
 -- get name to be displayed in town screen, etc.
 function towny.resident:get_display_name()
 	if self.nickname:len() > 0 then

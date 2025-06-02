@@ -43,17 +43,6 @@ function towny.block.new(pos, town)
 	return block
 end
 
--- block class constructor for when storage is loaded
-function towny.block.new_from_data(data)
-
-	setmetatable(data, towny.block)
-	
-	data.blockpos = vector.new(data.blockpos.x, data.blockpos.y, data.blockpos.z)
-	data.pos_min = vector.new(data.pos_min.x, data.pos_min.y, data.pos_min.z)
-
-	return data
-end
-
 -- block class destructor
 function towny.block:delete()
 

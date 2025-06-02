@@ -49,20 +49,6 @@ function towny.town.new(player, town_name)
 	return town
 end
 
--- town class constructor for when storage is loaded
-function towny.town.new_from_data(data)
-
-	setmetatable(data, towny.town)
-
-	local pos = data.pos
-	data.pos = vector.new(pos.x, pos.y, pos.z)
-	for i = 1, #data do
-		towny.block.new_from_data(data[i])
-	end
-
-	return data
-end
-
 function towny.town:add_resident(resident)
 	self.members[resident.name] = resident
 	resident.town = self
