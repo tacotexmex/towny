@@ -155,7 +155,7 @@ local function create_perms_str(perms)
 			str[#str + 1] = " "
 		end
 		for j = 1, #towny.registered_groups do
-			if has_flag(perms, towny.perm_array[i][j]) then
+			if has_flag(perms, towny.perm_array[j][i]) then
 				str[#str + 1] = towny.registered_groups[j]:sub(1, 1)
 			else
 				str[#str + 1] = "-"
