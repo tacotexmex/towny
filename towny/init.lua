@@ -120,7 +120,15 @@ function towny.get_player_pos(player)
         return pos
 end
 
--- add/remove/toggle any flag(s)
+-- flag helper functions
+
+function towny.has_flag(bit_mask, flag)
+	return bit.band(bit_mask, flag) == flag
+end
+function towny.has_any_flags(bit_mask, flags)
+	return bit.band(bit_mask, flags) > 0
+end
+
 local function add_flag(self, flag)
 	self.flags = bit.bor(self.flags, flag)
 end
@@ -130,19 +138,20 @@ end
 local function toggle_flag(self, flag)
 	self.flags = bit.bxor(self.flags, flag)
 end
+local function has_flag(self, flag)
+	return towny.has_flag(self.flags, flag)
+end
+local function has_any_flags(self, flags)
+	return towny.has_any_flags(self.flags, flags)
+end
 
 -- inherit flag functions for a class `class`
 function towny.flag_inherit(class)
 	class.add_flag = add_flag
 	class.remove_flag = remove_flag
 	class.toggle_flag = toggle_flag
-end
-
-function towny.has_flag(bit_mask, flag)
-	return bit.band(bit_mask, flag) == flag
-end
-function towny.has_any_flags(bit_mask, flags)
-	return bit.band(bit_mask, flags) > 0
+	class.has_flag = has_flag
+	class.has_any_flags = has_any_flags
 end
 
 
