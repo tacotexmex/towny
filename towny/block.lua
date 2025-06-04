@@ -47,6 +47,7 @@ end
 function towny.block:delete()
 
 	towny.array_remove(self.town, self.index)
+	self:set_owner(nil)
 	self = nil
 end
 
@@ -279,6 +280,16 @@ end
 
 -- `resident` can be nil
 function towny.block:set_owner(resident)
+	if self.owner then
+		self.owner:remove_plot(self)
+	end
+	if resident then
+		self.perms = resident.perms
+		resident:add_plot(self)
+	else
+		self.perms = self.town.perms
+	end
+
 	self.owner = resident
 	local trusted = self.trusted
 	for k, _ in pairs(trusted) do

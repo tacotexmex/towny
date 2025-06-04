@@ -86,10 +86,12 @@ towny = {
 	-- resident class, can be townless, residents can only belong to 1
 	-- town and only 1 nation, but can own multiple blocks
 	resident = {
+		-- [1] [2] [3]... plot array, array of owned blocks
 		nickname = "", -- changeable name
 		name = "", -- minetest name ex. 'singleplayer'
 		town = nil, -- town, resident town
 		flags = 0, -- resident flags, ex: mayor
+		perms = 0, -- resident default perms when given a plot
 	},
 
 	-- array of all current towns
@@ -246,6 +248,9 @@ towny.ALL_PERMS = all_perms
 towny.default_perms =
 	towny.all_group_perms_array[towny.PERM_GROUP_TRUSTED] +
 	towny.all_group_perms_array[towny.PERM_GROUP_RESIDENT]
+
+towny.resident_default_perms =
+	towny.all_group_perms_array[towny.PERM_GROUP_TRUSTED]
 
 dofile(towny.modpath .. "/storage.lua")
 dofile(towny.modpath .. "/resident.lua")

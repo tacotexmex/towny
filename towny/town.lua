@@ -64,6 +64,10 @@ function towny.town:delete()
 	for _, res in pairs(self.members) do
 		self:remove_resident(res)
 	end
+	local i
+	for i = 1, #self do
+		self[i]:delete()
+	end
 	self = nil
 end
 

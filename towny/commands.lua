@@ -260,6 +260,9 @@ local function create_resident_info_str(resident)
 		str[#str + 1] = "(none)"
 	end
 	str[#str + 1] = "\n"
+	str[#str + 1] = "Plots: "
+	str[#str + 1] = #resident
+	str[#str + 1] = "\n"
 
 	return table.concat(str)
 end
@@ -275,7 +278,7 @@ end
 -- Commands
 
 minetest.register_chatcommand("townyadmin", {
-	params = "[delete | unclaim | (town <town name> delete | spawn | (rename <town name>) | (set spawn | homeblock))]",
+	params = "[delete | unclaim | (town <town name> delete | spawn | (rename <town name>) | (set spawn | homeblock)) | (resident <name> delete)]",
 	description = "Advanced settings for towny admins. (WIP)",
 	privs = {townyadmin = true},
 	func =
@@ -391,6 +394,20 @@ function (player_name, params)
 				end
 			end
 		end
+	elseif pa[1] == "resident" then
+		if pa[2] then
+			res = towny.residents[pa[2]]
+			if not res then
+				return false, table.concat({"There is no player named '", pa[2], "'."})
+			end
+
+			if pa[3] == "delete" then
+				core.kick_player(res.name, "An admin deleted your resident data.", true)
+				res:delete()
+				return true, "Resident data deleted."
+			end
+		end
+
 	elseif pa[1] == "unclaim" then
 		local block = towny.get_block_by_pos(player_pos)
 		if has_flag(block.flags, towny.BLOCK_HOMEBLOCK) then
@@ -1078,16 +1095,16 @@ function (player_name, params)
 		if pa[2] == "owner" then
 			if pa[3] then
 				local res = towny.residents[pa[3]]
+				if not res then
+					return false, table.concat({"There is no player named '", pa[3], "'."})
+				end
+
 				if res == block.owner then
 					return false, res:get_display_name() .. " already owns this plot."
 				end
 
-				if res then
-					block:set_owner(res)
-					return true
-				else
-					return false, table.concat({"There is no player named '", pa[3], "'."})
-				end
+				block:set_owner(res)
+				return true
 			else
 				block:set_owner(nil)
 				return true
@@ -1189,7 +1206,8 @@ function (player_name, params)
 end})
 
 minetest.register_chatcommand("resident", {
-	params = "[(list [online])| (invite (accept <town name>) | (deny <town name>) | list) | (join <town name>) | (set nickname [<name>])]",
+	params = "[(list [online]) | perm | (invite (accept <town name>) | (deny <town name>) | list) | (join <town name>) | (set (nickname [<name>]) | (perm "
+	.. get_perm_params_str() .. "))]",
 	description = "Resident commands.",
 	privs = {towny = true},
 	func =
@@ -1223,6 +1241,9 @@ function (player_name, params)
 		end
 
 		return true, table.concat(str, ", ")
+
+	elseif pa[1] == "perm" then
+		return true, "Resident Permissions:\n" .. create_perms_str(resident.perms)
 
 	elseif pa[1] == "invite" then
 		if resident.town then
@@ -1301,6 +1322,10 @@ function (player_name, params)
 				resident.nickname = ""
 			end
 			return true
+		elseif pa[2] == "perm" then
+			if process_perms(pa, resident) then
+				return true
+			end
 		end
 	else
 		-- always have this code last
