@@ -413,11 +413,7 @@ minetest.register_on_mods_loaded(function()
 	-- this function seems to be rarely defined to do something
 	local old_on_secondary_use = itemdef.on_secondary_use
 
-	local on_place_func = nil
-	local on_dig_func = nil
-	local on_rightclick_func = nil
-	local on_use_func = nil
-	local old_on_secondary_use = nil
+	local override = {}
 
 	local place_type = 0
 	local place_typename = ""
@@ -433,7 +429,7 @@ minetest.register_on_mods_loaded(function()
 	end
 	
 	if old_on_place then
-	on_place_func = function(itemstack, placer, pointed_thing)
+	override.on_place = function(itemstack, placer, pointed_thing)
 
 		if pointed_thing.type == "node" then
 		local pos = minetest.get_pointed_thing_position(pointed_thing, true)
@@ -465,7 +461,7 @@ minetest.register_on_mods_loaded(function()
 	end
 
 	if old_on_dig then
-	on_dig_func = function(pos, node, digger)
+	override.on_dig = function(pos, node, digger)
 		local block = towny.get_block_by_pos(pos)
 		if block then
 			if is_violation(block, digger, towny.PERM_TYPE_DIG) then
@@ -479,7 +475,7 @@ minetest.register_on_mods_loaded(function()
 	end
 
 	if old_on_rightclick then
-	on_rightclick_func = function(pos, node, clicker, itemstack, pointed_thing)
+	override.on_rightclick = function(pos, node, clicker, itemstack, pointed_thing)
 		-- pointed_thing can be nil according to api?
 		if pointed_thing ~= nil and pointed_thing.type == "node" then
 
@@ -497,7 +493,7 @@ minetest.register_on_mods_loaded(function()
 	end
 
 	if old_on_use then
-	on_use_func = function(itemstack, user, pointed_thing)
+	override.on_use = function(itemstack, user, pointed_thing)
 		if pointed_thing.type == "node" then
 		local pos = minetest.get_pointed_thing_position(pointed_thing, false)
 		local block = towny.get_block_by_pos(pos)
@@ -513,7 +509,7 @@ minetest.register_on_mods_loaded(function()
 	end
 	end
 	if old_on_secondary_use then
-	on_secondary_use_func = function(itemstack, user, pointed_thing)
+	override.on_secondary_use = function(itemstack, user, pointed_thing)
 		if pointed_thing.type == "node" then
 		local pos = minetest.get_pointed_thing_position(pointed_thing, false)
 		local block = towny.get_block_by_pos(pos)
@@ -529,14 +525,7 @@ minetest.register_on_mods_loaded(function()
 	end
 	end
 
-	minetest.override_item(itemname, {
-
-	on_place = on_place_func,
-	on_dig = on_dig_func,
-	on_rightclick = on_rightclick_func,
-	on_use = on_use_func,
-	on_secondary_use = on_secondary_use_func,
-	})
+	minetest.override_item(itemname, override)
 	end
 end)
 
