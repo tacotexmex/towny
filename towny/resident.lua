@@ -35,8 +35,18 @@ function towny.resident:get_display_name()
 end
 
 minetest.register_on_joinplayer(function(player)
-	if not towny.residents[player:get_player_name()] then
-		towny.resident.new(player)
+	local res = towny.residents[player:get_player_name()]
+	if not res then
+		res = towny.resident.new(player)
+	end
+	res:add_flag(towny.RESIDENT_ONLINE)
+end)
+minetest.register_on_leaveplayer(function(player)
+	towny.residents[player:get_player_name()]:remove_flag(towny.RESIDENT_ONLINE)
+end)
+minetest.register_on_mods_loaded(function ()
+	for _, res in pairs(towny.residents) do
+		res:remove_flag(towny.RESIDENT_ONLINE)
 	end
 end)
 

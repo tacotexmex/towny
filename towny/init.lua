@@ -202,6 +202,7 @@ add_type("buy")
 
 towny.register_flag("resident", "mayor", true)
 towny.register_flag("resident", "comayor")
+towny.register_flag("resident", "online", true)
 
 towny.register_flag("block", "homeblock")
 towny.register_flag("block", "forsale")
@@ -246,10 +247,10 @@ towny.default_perms =
 	towny.all_group_perms_array[towny.PERM_GROUP_TRUSTED] +
 	towny.all_group_perms_array[towny.PERM_GROUP_RESIDENT]
 
+dofile(towny.modpath .. "/storage.lua")
 dofile(towny.modpath .. "/resident.lua")
 dofile(towny.modpath .. "/block.lua")
 dofile(towny.modpath .. "/town.lua")
-dofile(towny.modpath .. "/storage.lua")
 dofile(towny.modpath .. "/commands.lua")
 dofile(towny.modpath .. "/hud.lua")
 

@@ -240,6 +240,9 @@ end
 local function create_resident_info_str(resident)
 	local str = {}
 
+	if resident:has_flag(towny.RESIDENT_ONLINE) then
+		str[#str + 1] = "(online) "
+	end
 	str[#str + 1] = resident:get_display_name()
 	str[#str + 1] = "\n"
 	str[#str + 1] = "Name: "
@@ -1188,7 +1191,7 @@ function (player_name, params)
 end})
 
 minetest.register_chatcommand("resident", {
-	params = "[list | (invite (accept <town name>) | (deny <town name>) | list) | (join <town name>) | (set nickname <name>)]",
+	params = "[(list [online])| (invite (accept <town name>) | (deny <town name>) | list) | (join <town name>) | (set nickname [<name>])]",
 	description = "Resident commands.",
 	privs = {towny = true},
 	func =
@@ -1209,9 +1212,18 @@ function (player_name, params)
 
 	elseif pa[1] == "list" then
 		local str = {}
-		for name, _ in pairs(towny.residents) do
-			str[#str + 1] = name
+		if pa[2] == "online" then
+			for name, res in pairs(towny.residents) do
+				if res:has_flag(towny.RESIDENT_ONLINE) then
+					str[#str + 1] = name
+				end
+			end
+		else
+			for name, _ in pairs(towny.residents) do
+				str[#str + 1] = name
+			end
 		end
+
 		return true, table.concat(str, ", ")
 
 	elseif pa[1] == "invite" then
