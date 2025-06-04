@@ -864,6 +864,9 @@ function (player_name, params)
 			end
 
 			town.invites[invited_res.name] = invited_res
+			if invited_res:has_flag(towny.RESIDENT_ONLINE) then
+				core.chat_send_player(invited_res.name, "You are invited to the town of " .. town.name .. ". Type '/resident invite accept | deny " .. town.name .. "'.")
+			end
 			return true, table.concat({"Sent invite to ", invited_res.name, "."})
 		else
 			return false, table.concat({"There is no player named '", pa[2], "'."})
