@@ -348,7 +348,6 @@ function towny.pos_borders_townblock(pos, town)
 end
 
 local flags = towny.RESIDENT_MAYOR + towny.RESIDENT_COMAYOR
--- TODO: report protection violation
 function towny.is_protection_violation(block, player, permtype)
 	local name = player:get_player_name()
 	local is_trusted = false
@@ -391,6 +390,19 @@ end
 
 local is_violation = towny.is_protection_violation
 
+-- copied from builtin/game/item.lua, luanti 5.11.0
+-- Returns a logging function. For empty names, does not log.
+local function make_log(name)
+	return name ~= "" and core.log or function() end
+end
+
+local function log_violation(name, node_name, pos, typename)
+	local log = make_log(name)
+	log("action", name .. " tried to " .. typename .. " " .. node_name
+		.. " without towny permission at position " .. pos:to_string())
+	minetest.chat_send_player(name, "You can't " .. typename .. " here!")
+end
+
 minetest.register_on_mods_loaded(function()
 	for itemname, itemdef in pairs(minetest.registered_items) do
 
@@ -408,13 +420,16 @@ minetest.register_on_mods_loaded(function()
 	local old_on_secondary_use = nil
 
 	local place_type = 0
+	local place_typename = ""
 
 	-- if item is node
 	if itemdef.drawtype then
 		place_type = towny.PERM_TYPE_PLACE
+		place_typename = "place"
 	-- if item is tool
 	else
 		place_type = towny.PERM_TYPE_USE
+		place_typename = "use"
 	end
 	
 	if old_on_place then
@@ -438,6 +453,8 @@ minetest.register_on_mods_loaded(function()
 				end
 			end
 
+			log_violation(placer:get_player_name(),
+				itemstack:get_definition().name, pos, place_typename)
 			return nil
 			end
 		end
@@ -452,6 +469,8 @@ minetest.register_on_mods_loaded(function()
 		local block = towny.get_block_by_pos(pos)
 		if block then
 			if is_violation(block, digger, towny.PERM_TYPE_DIG) then
+				log_violation(digger:get_player_name(),
+					node.name, pos, "dig")
 				return false
 			end
 		end
@@ -464,10 +483,11 @@ minetest.register_on_mods_loaded(function()
 		-- pointed_thing can be nil according to api?
 		if pointed_thing ~= nil and pointed_thing.type == "node" then
 
-		local nodepos = minetest.get_pointed_thing_position(pointed_thing)
-		local block = towny.get_block_by_pos(nodepos)
+		local block = towny.get_block_by_pos(pos)
 		if block then
 			if is_violation(block, clicker, towny.PERM_TYPE_SWITCH) then
+				log_violation(clicker:get_player_name(),
+					node.name, pos, "switch")
 				return nil
 			end
 		end
@@ -483,6 +503,8 @@ minetest.register_on_mods_loaded(function()
 		local block = towny.get_block_by_pos(pos)
 		if block then
 			if is_violation(block, user, towny.PERM_TYPE_USE) then
+				log_violation(user:get_player_name(),
+					itemstack:get_definition().name, pos, "use")
 				return nil
 			end
 		end
@@ -497,6 +519,8 @@ minetest.register_on_mods_loaded(function()
 		local block = towny.get_block_by_pos(pos)
 		if block then
 			if is_violation(block, user, towny.PERM_TYPE_USE) then
+				log_violation(user:get_player_name(),
+					itemstack:get_definition().name, pos, "use")
 				return nil
 			end
 		end
