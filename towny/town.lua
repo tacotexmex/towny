@@ -77,7 +77,7 @@ function towny.town:add_perms(perms)
 	self.perms = bit.bor(self.perms, perms)
 	for i = 1, #self do
 		local block = self[i]
-		if block.owner == "" then
+		if not block.owner then
 			block:add_perms(perms)
 		end
 	end
@@ -86,7 +86,7 @@ function towny.town:remove_perms(perms)
 	self.perms = bit.band(self.perms, bit.bnot(perms))
 	for i = 1, #self do
 		local block = self[i]
-		if block.owner == "" then
+		if not block.owner then
 			block:remove_perms(perms)
 		end
 	end

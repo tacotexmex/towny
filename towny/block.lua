@@ -277,12 +277,19 @@ function towny.block:remove_perms(perms)
 	self.perms = bit.band(self.perms, bit.bnot(perms))
 end
 
-function towny.block:set_owner(name)
-	self.owner = name
+-- `resident` can be nil
+function towny.block:set_owner(resident)
+	self.owner = resident
 	local trusted = self.trusted
 	for k, _ in pairs(trusted) do
 		trusted[k] = nil
 	end
+end
+
+-- has owner or mayor access
+function towny.block:has_access(resident)
+	return (self.owner == resident or (self.town.members[resident.name]
+		and resident:has_any_flags(towny.RESIDENT_MAYOR + towny.RESIDENT_COMAYOR)))
 end
 
 -- Test to see if a position is in a block, return block
@@ -350,16 +357,17 @@ end
 local flags = towny.RESIDENT_MAYOR + towny.RESIDENT_COMAYOR
 function towny.is_protection_violation(block, player, permtype)
 	local name = player:get_player_name()
+	local resident = towny.residents[name]
 	local is_trusted = false
 	local is_member = false
 	local perm_array = towny.perm_array
 
-	if block.owner == name or (block.town.members[name] and has_any_flags(towny.residents[name].flags, flags)) then
+	if block:has_access(resident) then
 		return false
 	end
 
 	local trusted
-	if block.owner == "" then
+	if not block.owner then
 		trusted = block.town.trusted
 	else
 		trusted = block.trusted

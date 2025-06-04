@@ -60,7 +60,7 @@ towny = {
 		town = nil, -- town, pointer to owner town
 		blockpos = {}, -- vector, block position
 		pos_min = {}, -- vector, min pos
-		owner = "", -- player who owns the block. all blocks start unowned
+		owner = nil, -- resident who owns the block. all blocks start unowned
 		trusted = {}, -- key = resident name, value = resident
 		flags = 0, -- flags bit mask
 	},

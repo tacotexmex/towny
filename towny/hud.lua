@@ -32,8 +32,8 @@ minetest.register_globalstep(function(dtime)
 			if block.name ~= "" then
 				name = block.name
 			end
-			if block.owner ~= "" then
-				owner = table.concat({"[", block.owner, "]"})
+			if block.owner then
+				owner = table.concat({"[", block.owner:get_display_name(), "]"})
 			end
 			if towny.has_flag(block.flags, towny.BLOCK_FORSALE) then
 				forsale = "[For Sale]"

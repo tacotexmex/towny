@@ -984,10 +984,6 @@ function (player_name, params)
 	return false
 end})
 
-local function has_block_access(block, player_name)
-	return (block.owner == player_name or (block.town.members[player_name] and has_any_flags(towny.residents[player_name].flags, towny.RESIDENT_MAYOR + towny.RESIDENT_COMAYOR)))
-end
-
 minetest.register_chatcommand("plot", {
 	description = "Manage your town blocks. Run /plot help for more information.",
 	privs = {towny = true},
@@ -1015,7 +1011,9 @@ function (player_name, params)
 		str[#str + 1] = block.name
 		str[#str + 1] = "\n"
 		str[#str + 1] = "Owner: "
-		str[#str + 1] = block.owner
+		if block.owner then
+			str[#str + 1] = block.owner:get_display_name()
+		end
 		str[#str + 1] = "\n"
 		str[#str + 1] = "Trusted Players: ["
 		local trusted_str = {}
@@ -1032,10 +1030,10 @@ function (player_name, params)
 		if not block then
 			return false, "There is no block here."
 		end
-		if block.owner == "" then
+		if not block.owner then
 			return false, "This block is unowned."
 		end
-		if block.owner ~= player_name then
+		if block.owner ~= resident then
 			return false, "You don't own this block."
 		end
 
@@ -1068,7 +1066,7 @@ function (player_name, params)
 			return false, "There is no block here."
 		end
 
-		if not has_block_access(block, player_name) then
+		if not block:has_access(resident) then
 			return false, "You don't own this block or this town."
 		end
 
@@ -1080,18 +1078,18 @@ function (player_name, params)
 		if pa[2] == "owner" then
 			if pa[3] then
 				local res = towny.residents[pa[3]]
-				if res.name == block.owner then
-					return false, res.name .. " already owns this plot."
+				if res == block.owner then
+					return false, res:get_display_name() .. " already owns this plot."
 				end
 
 				if res then
-					block:set_owner(res.name)
+					block:set_owner(res)
 					return true
 				else
 					return false, table.concat({"There is no player named '", pa[3], "'."})
 				end
 			else
-				block:set_owner("")
+				block:set_owner(nil)
 				return true
 			end
 		end
@@ -1126,10 +1124,10 @@ function (player_name, params)
 
 	elseif pa[1] == "forsale" or pa[1] == "fs" then
 		local block = towny.get_block_by_pos(player_pos)
-		if not has_block_access(block, player_name) then
+		if not block:has_access(resident) then
 			return false, "You don't own this block or this town."
 		end
-		if block.owner ~= "" and block.owner ~= player_name then
+		if block.owner and block.owner ~= resident then
 			return false, "You can't set someone else's plot for sale. Try '/plot evict' first."
 		end
 
@@ -1138,10 +1136,10 @@ function (player_name, params)
 
 	elseif pa[1] == "notforsale" or pa[1] == "nfs" then
 		local block = towny.get_block_by_pos(player_pos)
-		if not has_block_access(block, player_name) then
+		if not block:has_access(resident) then
 			return false, "You don't own this block or this town."
 		end
-		if block.owner ~= "" and block.owner ~= player_name then
+		if block.owner and block.owner ~= resident then
 			return false, "You can't set someone else's plot for sale. Try '/plot evict' first."
 		end
 
@@ -1156,21 +1154,21 @@ function (player_name, params)
 		if towny.is_protection_violation(block, player, towny.PERM_TYPE_BUY) then
 			return false, "You aren't allowed to buy this plot."
 		end
-		if block.owner == player_name then
+		if block.owner == resident then
 			return false, "You can't buy your own plot from yourself!"
 		end
 
 		-- TODO: economy
 		block:remove_flag(towny.BLOCK_FORSALE)
-		block:set_owner(player_name)
+		block:set_owner(resident)
 		return true
 
 	elseif pa[1] == "unclaim" then
 		local block = towny.get_block_by_pos(player_pos)
-		if block.owner ~= player_name then
+		if block.owner ~= resident then
 			return false, "You don't own this plot."
 		end
-		block:set_owner("")
+		block:set_owner(nil)
 		return true
 
 	elseif pa[1] == "evict" then
@@ -1179,11 +1177,11 @@ function (player_name, params)
 		if not (block.town.members[player_name] and has_any_flags(resident.flags, towny.RESIDENT_MAYOR + towny.RESIDENT_COMAYOR)) then
 			return false, "You don't own this town."
 		end
-		if block.owner == "" then
+		if not block.owner then
 			return false, "This plot is unowned."
 		end
 
-		block:set_owner("")
+		block:set_owner(nil)
 		return true
 	end
 
