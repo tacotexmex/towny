@@ -275,6 +275,12 @@ local function is_invalid_input(str)
 	return false
 end
 
+function towny.chat_send_town(town, message)
+	for name, _ in pairs(town.members) do
+		minetest.chat_send_player(name, message)
+	end
+end
+
 -- Commands
 
 minetest.register_chatcommand("townyadmin", {
@@ -839,9 +845,18 @@ function (player_name, params)
 
 		if pa[2] == "revoke" then
 			if pa[3] then
+				if pa[3] == "all" then
+					for name, _ in pairs(town.invites) do
+						town.invites[name] = nil
+						core.chat_send_player(name, "The town of " .. town.name .. " revoked your invite.")
+					end
+					return true, "Revoked all invites."
+				end
+
 				if town.invites[pa[3]] then
 					town.invites[pa[3]] = nil
-					return true, table.concat({"Invite to ", pa[3], "revoked."})
+					core.chat_send_player(pa[3], "The town of " .. town.name .. " revoked your invite.")
+					return true, table.concat({"Invite to ", pa[3], " revoked."})
 				else
 					return false, "You did not invite this player or this player does not exist."
 				end
@@ -1262,6 +1277,7 @@ function (player_name, params)
 
 					town:add_resident(resident)
 					town.invites[player_name] = nil
+					towny.chat_send_town(town, resident.name .. " has joined the town!")
 					return true, table.concat({"You have joined the town of ", town.name, "!"})
 				else
 					return false, table.concat({"There is no town named '", pa[3], "'."})
@@ -1270,6 +1286,18 @@ function (player_name, params)
 		end
 		if pa[2] == "deny" then
 			if pa[3] then
+				if pa[3] == "all" then
+					local i
+					local ta = towny.town_array
+					for i = 1, #ta do
+					if ta[i].invites[player_name] then
+						ta[i].invites[player_name] = nil
+						towny.chat_send_town(ta[i], resident.name .. " denied the invite to join " .. ta[i].name .. ".")
+					end
+					end
+					return true, "Denied all invites."
+				end
+
 				local town = towny.get_town_by_name(pa[3])
 				if town then
 					if not town.invites[player_name] then
@@ -1277,6 +1305,7 @@ function (player_name, params)
 					end
 
 					town.invites[player_name] = nil
+					towny.chat_send_town(town, resident.name .. " denied the invite to join " .. town.name .. ".")
 					return true, "You have denied the invite."
 				else
 					return false, table.concat({"There is no town named '", pa[3], "'."})
@@ -1305,6 +1334,7 @@ function (player_name, params)
 		if town then
 			if has_flag(town.flags, towny.TOWN_OPEN) then
 				town:add_resident(resident)
+				towny.chat_send_town(town, resident.name .. " has joined the town!")
 				return true, table.concat({"You have joined the town of ", town.name, "!"})
 			else
 				return false, "You have to be invited to this town."

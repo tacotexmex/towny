@@ -41,9 +41,7 @@ function towny.town.new(player, town_name)
 	town.look_horizontal = player:get_look_horizontal()
 	town.name = town_name
 
-	town.members[res.name] = res
-	
-	res.town = town
+	town:add_resident(res)
 	res.flags = bit.bor(res.flags, towny.RESIDENT_MAYOR)
 
 	return town
@@ -52,11 +50,16 @@ end
 function towny.town:add_resident(resident)
 	self.members[resident.name] = resident
 	resident.town = self
+	local i
+	local ta = towny.town_array
+	for i = 1, #ta do
+		ta[i].invites[resident.name] = nil
+	end
 end
 function towny.town:remove_resident(resident)
 	self.members[resident.name] = nil
 	resident.town = nil
-	resident.flags = 0
+	resident:remove_flag(bit.bnot(towny.RESIDENT_ONLINE))
 end
 
 function towny.town:delete()

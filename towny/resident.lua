@@ -87,6 +87,15 @@ minetest.register_on_joinplayer(function(player)
 		res = towny.resident.new(player)
 	end
 	res:add_flag(towny.RESIDENT_ONLINE)
+
+	local i
+	local ta = towny.town_array
+	for i = 1, #ta do
+		if ta[i].invites[res.name] then
+			core.chat_send_player(res.name, "You have town invites! Type '/resident invite list'.")
+			break
+		end
+	end
 end)
 minetest.register_on_leaveplayer(function(player)
 	local res = towny.residents[player:get_player_name()]
