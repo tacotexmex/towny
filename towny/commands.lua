@@ -168,7 +168,10 @@ end
 
 local function create_flags_str(registered_flags, obj)
 	local str = {}
-	for fname, fvalue in pairs(registered_flags) do
+	local i
+	for i = 1, #registered_flags._order do
+		fname = registered_flags._order[i]
+		fvalue = registered_flags[fname]
 		local flag_str = {}
 		flag_str[#flag_str + 1] = first_to_upper(fname)
 		flag_str[#flag_str + 1] = ": "
@@ -484,8 +487,9 @@ end
 local function get_registered_flags_params_str(registered_names)
 	local str = {}
 	local name
-	for name, _ in pairs(registered_names) do
-		str[#str + 1] = name
+	local i
+	for i = 1, #registered_names do
+		str[#str + 1] = registered_names._order[i]
 	end
 
 	return table.concat(str, " | ")
@@ -826,6 +830,9 @@ function (player_name, params)
 		end
 
 		if pa[2] then
+			if pa[2] == "_order" then
+				return false
+			end
 			local flag = towny.registered_town_flags[pa[2]]
 			if flag then
 				if flag == towny.TOWN_EXPLOSIONS then
@@ -957,6 +964,9 @@ function (player_name, params)
 			end
 
 			if pa[4] then
+				if pa[4] == "_order" then
+					return false
+				end
 				local flag = towny.registered_resident_flags[pa[4]]
 				if flag then
 				if pa[2] == "add" then
@@ -1179,6 +1189,9 @@ function (player_name, params)
 		end
 
 		if pa[2] then
+			if pa[2] == "_order" then
+				return false
+			end
 			local flag = towny.registered_block_flags[pa[2]]
 			if flag then
 				block:toggle_flag(flag)

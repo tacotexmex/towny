@@ -106,6 +106,11 @@ towny.block.__index = towny.block
 towny.town.__index = towny.town
 towny.resident.__index = towny.resident
 
+-- i = key order, [i] = key
+towny.registered_resident_flags._order = {}
+towny.registered_block_flags._order = {}
+towny.registered_town_flags._order = {}
+
 function towny.array_remove(array, index)
 	table.remove(array, index)
 	local i
@@ -182,6 +187,7 @@ function towny.register_flag(class, name, hidden)
 	if not hidden then
 		local rcfs = towny[table.concat({"registered_", class, "_flags"})]
 		rcfs[name] = value
+		rcfs._order[#rcfs._order + 1] = name
 	end
 
 	fv[class] = bit.lshift(fv[class], 1)
