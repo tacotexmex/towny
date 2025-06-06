@@ -488,7 +488,7 @@ minetest.register_chatcommand("town", {
 		get_perm_params_str(),
 		") | (mayor <name>) | spawn | homeblock | (name <town name>)) | (toggle ",
 		get_registered_flags_params_str(towny.registered_town_flags),
-		") | (invite <name> | sent | (revoke <name>)) | leave | (kick <name>) | (trust add | remove <name>)]"}),
+		") | (invite <name> | sent | (revoke <name>)) | leave | (kick <name>) | (trust (add <name>) | (remove <name> | all))]"}),
 	description = "Town commands. View other's towns, manage your town, or make your own town.",
 	privs = {towny = true},
 	func =
@@ -997,6 +997,13 @@ function (player_name, params)
 		end
 		if pa[2] == "remove" then
 			if pa[3] then
+				if pa[3] == "all" then
+					for name, _ in pairs(town.trusted) do
+						town.trusted[name] = nil
+					end
+					return true, "Removed all players from trusted list."
+				end
+
 				local res = town.trusted[pa[3]]
 				if res then
 					town.trusted[res.name] = nil
@@ -1065,11 +1072,8 @@ function (player_name, params)
 		if not block then
 			return false, "There is no block here."
 		end
-		if not block.owner then
-			return false, "This block is unowned."
-		end
-		if block.owner ~= resident then
-			return false, "You don't own this block."
+		if not block:has_access(resident) then
+			return false, "You don't own this block or this town."
 		end
 
 		if pa[2] == "add" then
@@ -1085,6 +1089,13 @@ function (player_name, params)
 		end
 		if pa[2] == "remove" then
 			if pa[3] then
+				if pa[3] == "all" then
+					for name, _ in pairs(block.trusted) do
+						block.trusted[name] = nil
+					end
+					return true, "Removed all players from trusted list."
+				end
+
 				local res = block.trusted[pa[3]]
 				if res then
 					block.trusted[res.name] = nil

@@ -378,10 +378,10 @@ function towny.is_protection_violation(block, player, permtype)
 	end
 
 	local trusted
-	if not block.owner then
-		trusted = block.town.trusted
-	else
+	if next(block.trusted) then
 		trusted = block.trusted
+	else
+		trusted = block.town.trusted
 	end
 	if trusted[name] then
 		is_trusted = true
