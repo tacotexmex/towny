@@ -437,8 +437,10 @@ minetest.register_on_mods_loaded(function()
 	local place_type = 0
 	local place_typename = ""
 
+	local is_node = itemdef.drawtype
+
 	-- if item is node
-	if itemdef.drawtype then
+	if is_node then
 		place_type = towny.PERM_TYPE_PLACE
 		place_typename = "place"
 	-- if item is tool
@@ -542,6 +544,29 @@ minetest.register_on_mods_loaded(function()
 		end
 		return old_on_secondary_use(itemstack, user, pointed_thing)
 	end
+	end
+
+	if is_node then
+		local old_on_blast = itemdef.on_blast
+		local return_func
+		if old_on_blast then
+			return_func = old_on_blast
+		else
+			return_func = function(pos, intensity)
+				core.remove_node(pos)
+				return core.get_node_drops(itemdef.name, "")
+			end
+		end
+		override.on_blast = function(pos, intensity)
+			local block = towny.get_block_by_pos(pos)
+			if block then
+				if not block:has_flag(towny.BLOCK_EXPLOSIONS) then
+					return
+				end
+			end
+
+			return return_func(pos, intensity)
+		end
 	end
 
 	minetest.override_item(itemname, override)

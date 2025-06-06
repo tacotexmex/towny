@@ -166,6 +166,23 @@ local function create_perms_str(perms)
 	return table.concat(str)
 end
 
+local function create_flags_str(registered_flags, obj)
+	local str = {}
+	for fname, fvalue in pairs(registered_flags) do
+		local flag_str = {}
+		flag_str[#flag_str + 1] = first_to_upper(fname)
+		flag_str[#flag_str + 1] = ": "
+		if has_flag(obj.flags, fvalue) then
+			flag_str[#flag_str + 1] = "true"
+		else
+			flag_str[#flag_str + 1] = "false"
+		end
+		str[#str + 1] = table.concat(flag_str)
+	end
+
+	return table.concat(str, ", ")
+end
+
 local function create_town_info_str(town)
 	local str = {}
 
@@ -178,16 +195,7 @@ local function create_town_info_str(town)
 	str[#str + 1] = town.name
 	str[#str + 1] = "\n"
 
-	for fname, fvalue in pairs(towny.registered_town_flags) do
-		str[#str + 1] = first_to_upper(fname) 
-		str[#str + 1] = ": "
-		if has_flag(town.flags, fvalue) then
-			str[#str + 1] = "true"
-		else
-			str[#str + 1] = "false"
-		end
-		str[#str + 1] = ", "
-	end
+	str[#str + 1] = create_flags_str(towny.registered_town_flags, town)
 	str[#str + 1] = "\n"
 
 	for _, res in pairs(town.members) do
@@ -820,6 +828,12 @@ function (player_name, params)
 		if pa[2] then
 			local flag = towny.registered_town_flags[pa[2]]
 			if flag then
+				if flag == towny.TOWN_EXPLOSIONS then
+					local i
+					for i = 1, #town do
+						town[i]:toggle_flag(towny.BLOCK_EXPLOSIONS)
+					end
+				end
 				town:toggle_flag(flag)
 				return true
 			end
@@ -1052,6 +1066,8 @@ function (player_name, params)
 		str[#str + 1] = "Name: "
 		str[#str + 1] = block.name
 		str[#str + 1] = "\n"
+		str[#str + 1] = create_flags_str(towny.registered_block_flags, block)
+		str[#str + 1] = "\n"
 		str[#str + 1] = "Owner: "
 		if block.owner then
 			str[#str + 1] = block.owner:get_display_name()
@@ -1150,6 +1166,24 @@ function (player_name, params)
 				block.name = ""
 			end
 			return true
+		end
+
+	elseif pa[1] == "toggle" then
+		local block = towny.get_block_by_pos(player_pos)
+		if not block then
+			return false, "There is no block here."
+		end
+
+		if not block:has_access(resident) then
+			return false, "You don't own this block or this town."
+		end
+
+		if pa[2] then
+			local flag = towny.registered_block_flags[pa[2]]
+			if flag then
+				block:toggle_flag(flag)
+				return true
+			end
 		end
 
 	elseif pa[1] == "perm" then

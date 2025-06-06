@@ -206,10 +206,12 @@ towny.register_flag("resident", "mayor", true)
 towny.register_flag("resident", "comayor")
 towny.register_flag("resident", "online", true)
 
-towny.register_flag("block", "homeblock")
-towny.register_flag("block", "forsale")
+towny.register_flag("block", "homeblock", true)
+towny.register_flag("block", "forsale", true)
+towny.register_flag("block", "explosions")
 
 towny.register_flag("town", "open")
+towny.register_flag("town", "explosions")
 
 -- initialize groups and types
 local bit_flag = 1
