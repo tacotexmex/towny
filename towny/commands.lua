@@ -40,7 +40,7 @@ local function get_param_array(str)
 		if index then
 			pa[#pa + 1] = string.sub(str, i, index - 1)
 			i = index + 1
-		else 
+		else
 			pa[#pa + 1] = string.sub(str, i)
 			break
 		end
@@ -651,12 +651,12 @@ function (player_name, params)
 
 		block:delete()
 
-		return true, str 
+		return true, str
 
 	elseif pa[1] == "new" then
 		if pa[2] then
 			if resident.town then
-				return false, "You're already in a town!" 
+				return false, "You're already in a town!"
 			end
 
 			if towny.get_block_by_pos(player_pos) then
@@ -835,10 +835,11 @@ function (player_name, params)
 			end
 			local flag = towny.registered_town_flags[pa[2]]
 			if flag then
-				if flag == towny.TOWN_EXPLOSIONS then
+				local blockflag = towny.registered_block_flags[pa[2]]
+				if blockflag then
 					local i
 					for i = 1, #town do
-						town[i]:toggle_flag(towny.BLOCK_EXPLOSIONS)
+						town[i]:toggle_flag(blockflag)
 					end
 				end
 				town:toggle_flag(flag)

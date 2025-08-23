@@ -25,10 +25,14 @@ minetest.register_globalstep(function(dtime)
 
 		local block = towny.get_block_by_pos(pos)
 		if block then
+			local pvp = ""
 			local name = "~"
 			local owner = "~"
 			local forsale = ""
 
+			if block:has_flag(towny.BLOCK_PVP) then
+				pvp = "[PVP]"
+			end
 			if block.name ~= "" then
 				name = block.name
 			end
@@ -39,7 +43,7 @@ minetest.register_globalstep(function(dtime)
 				forsale = "[For Sale]"
 			end
 
-			block_string = table.concat({name, owner, forsale}, " ")
+			block_string = table.concat({pvp, name, owner, forsale}, " ")
 		end
 
 		local hud = towny.hud[name]

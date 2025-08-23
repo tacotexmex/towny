@@ -21,7 +21,7 @@ end
 
 -- block class constructor
 function towny.block.new(pos, town)
-	
+
 	local block = {}
 	block.trusted = {}
 	setmetatable(block, towny.block)
@@ -53,12 +53,12 @@ end
 
 -- Visualize a block
 function towny.block:visualize(player_name)
-	
+
 	local i
 	local bs_1 = bs - 1
 	local size = 10
 	local expirationtime = 10
-	
+
 	-- corners
 
 	minetest.add_particle({
@@ -308,7 +308,7 @@ function towny.get_block_by_pos(pos)
 
 	local block
 	local town
-	
+
 	for i = 1, #towny.town_array do
 		town = towny.town_array[i]
 
@@ -364,6 +364,21 @@ function towny.pos_borders_townblock(pos, town)
 
 	return nil
 end
+
+core.register_on_punchplayer(function(player, hitter, time_from_last_punch, tool_capabilities, dir, damage)
+	-- Copied from pvp_toggle mod
+    -- Check if both player and hitter are valid and are players
+    if not player or not hitter or not player:is_player() or not hitter:is_player() then
+        return
+    end
+
+	local pos = towny.get_player_pos(player)
+	local block = towny.get_block_by_pos(pos)
+
+	if block and not block:has_flag(towny.BLOCK_PVP) then
+		return true
+	end
+end)
 
 local flags = towny.RESIDENT_MAYOR + towny.RESIDENT_COMAYOR
 function towny.is_protection_violation(block, player, permtype)
@@ -448,7 +463,7 @@ minetest.register_on_mods_loaded(function()
 		place_type = towny.PERM_TYPE_USE
 		place_typename = "use"
 	end
-	
+
 	if old_on_place then
 	override.on_place = function(itemstack, placer, pointed_thing)
 

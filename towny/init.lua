@@ -66,7 +66,7 @@ towny = {
 	},
 
 	-- TODO: nations (in separate mod)
-	
+
 	-- Town class, can be nationless, can only belong to 1 nation
 	town = {
 		-- [1] [2] [3]... block array, towns keep track of blocks
@@ -98,7 +98,7 @@ towny = {
 	town_array = {},
 	-- key = resident name, value = data
 	residents = {},
-	
+
 	storage = minetest.get_mod_storage(),
 }
 
@@ -215,9 +215,11 @@ towny.register_flag("resident", "online", true)
 towny.register_flag("block", "homeblock", true)
 towny.register_flag("block", "forsale", true)
 towny.register_flag("block", "explosions")
+towny.register_flag("block", "pvp")
 
 towny.register_flag("town", "open")
 towny.register_flag("town", "explosions")
+towny.register_flag("town", "pvp")
 
 -- initialize groups and types
 local bit_flag = 1
