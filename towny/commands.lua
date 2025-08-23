@@ -218,6 +218,7 @@ local function create_town_info_str(town)
 		trusted_str[#trusted_str + 1] = name
 	end
 
+	str[#str + 1] = "-- Town --\n\n"
 	str[#str + 1] = "Mayor: "
 	str[#str + 1] = mayor_str
 	str[#str + 1] = "\n"
@@ -251,6 +252,7 @@ end
 local function create_resident_info_str(resident)
 	local str = {}
 
+	str[#str + 1] = "-- Resident --\n\n"
 	if resident:has_flag(towny.RESIDENT_ONLINE) then
 		str[#str + 1] = "(online) "
 	end
@@ -1074,6 +1076,7 @@ function (player_name, params)
 			return false, "There is no block here."
 		end
 		local str = {}
+		str[#str + 1] = "-- Block --\n\n"
 		str[#str + 1] = "Name: "
 		str[#str + 1] = block.name
 		str[#str + 1] = "\n"
