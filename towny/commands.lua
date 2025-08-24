@@ -195,6 +195,7 @@ local function create_town_info_str(town)
 	local members_str = {}
 	local trusted_str = {}
 
+	str[#str + 1] = "-- Town --\n\n"
 	str[#str + 1] = town.name
 	str[#str + 1] = "\n"
 
@@ -218,7 +219,6 @@ local function create_town_info_str(town)
 		trusted_str[#trusted_str + 1] = name
 	end
 
-	str[#str + 1] = "-- Town --\n\n"
 	str[#str + 1] = "Mayor: "
 	str[#str + 1] = mayor_str
 	str[#str + 1] = "\n"
@@ -487,10 +487,11 @@ local function get_perm_params_str()
 end
 
 local function get_registered_flags_params_str(registered_names)
+	print("here")
 	local str = {}
 	local name
 	local i
-	for i = 1, #registered_names do
+	for i = 1, #registered_names._order do
 		str[#str + 1] = registered_names._order[i]
 	end
 
@@ -1077,7 +1078,6 @@ function (player_name, params)
 		end
 		local str = {}
 		str[#str + 1] = "-- Block --\n\n"
-		str[#str + 1] = "Name: "
 		str[#str + 1] = block.name
 		str[#str + 1] = "\n"
 		str[#str + 1] = create_flags_str(towny.registered_block_flags, block)
