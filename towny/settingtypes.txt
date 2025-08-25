@@ -14,10 +14,9 @@ towny_town_default_open (Towns open by default) bool false
 # Changing this value is suggested only before starting a new towny world.
 towny_vertical_towns (Vertical towns) bool false
 
-# How often towny should autosave, in seconds. Might reduce performance if
-# set to a small value or if towny has a lot of data to save. Set to 15 minutes
-# by default (900 seconds).
-towny_autosave_interval (Autosave interval) int 900 1
+# How often towny should autosave, in seconds. Towny won't save if there were
+# no changes. Set to 30 seconds by default.
+towny_autosave_interval (Autosave interval) int 30 1
 
 # Change the townblock size. Townblocks are 16x16x16 by default. Changing
 # this value is suggested only before you load your world with towny.

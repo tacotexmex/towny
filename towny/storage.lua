@@ -62,6 +62,7 @@ function towny.storage_save()
 	local data = {towny.residents, towny.town_array}
 	local data_str = minetest.serialize(data)
 	towny.storage:set_string("data", data_str)
+	towny.dirty = false
 end
 
 -- called just after initialization
@@ -71,7 +72,7 @@ function towny.storage_load()
 		local data = minetest.deserialize(serialized_data)
 		local residents = data[RESIDENT_DATA]
 		local town_array = data[TOWN_DATA]
-		
+
 		if residents then
 			towny.residents = residents
 			for _, res in pairs(residents) do
@@ -98,7 +99,7 @@ function towny.delete_all_data()
 	for res_name, _ in pairs(towny.residents) do
 		towny.residents[res_name] = nil
 	end
-	
+
 	for i = 1, #towny.town_array do
 		towny.town_array[i] = nil
 	end
@@ -122,10 +123,14 @@ local clock = 0
 
 minetest.register_globalstep(function (dtime)
 	clock = clock + dtime
+	if not towny.dirty then
+		return
+	end
 	-- Autosave every x seconds
 	if clock > towny.settings.autosave_interval then
 		print("[towny] Autosaving towny memory to storage.")
 		towny.storage_save()
+
 		clock = 0
 	end
 end)

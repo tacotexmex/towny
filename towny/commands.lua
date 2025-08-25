@@ -304,6 +304,8 @@ minetest.register_chatcommand("townyadmin", {
 
 function (player_name, params)
 
+	towny.dirty = true
+
 	local player = minetest.get_player_by_name(player_name)
 	if not player then return false, "Can't run command on behalf of offline player." end
 
@@ -448,6 +450,8 @@ minetest.register_chatcommand("towny", {
 
 function (player_name, params)
 
+	towny.dirty = true
+
 	local player = minetest.get_player_by_name(player_name)
 	if not player then return false, "Can't run command on behalf of offline player." end
 
@@ -509,6 +513,8 @@ minetest.register_chatcommand("town", {
 	func =
 
 function (player_name, params)
+
+	towny.dirty = true
 
 	local player = minetest.get_player_by_name(player_name)
 	if not player then
@@ -1061,6 +1067,8 @@ minetest.register_chatcommand("plot", {
 
 function (player_name, params)
 
+	towny.dirty = true
+
 	local player = minetest.get_player_by_name(player_name)
 	if not player then
 		return false, "Can't run command on behalf of offline player."
@@ -1293,6 +1301,9 @@ minetest.register_chatcommand("resident", {
 	func =
 
 function (player_name, params)
+
+	towny.dirty = true
+
 	local player = minetest.get_player_by_name(player_name)
 	if not player then
 		return false, "Can't run command on behalf of offline player."
