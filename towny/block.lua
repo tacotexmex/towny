@@ -376,6 +376,7 @@ core.register_on_punchplayer(function(player, hitter, time_from_last_punch, tool
 	local block = towny.get_block_by_pos(pos)
 
 	if block and not block:has_flag(towny.BLOCK_PVP) then
+		core.chat_send_player(hitter:get_player_name(), "You can't PVP here!")
 		return true
 	end
 end)
@@ -585,6 +586,34 @@ minetest.register_on_mods_loaded(function()
 	end
 
 	minetest.override_item(itemname, override)
+	end
+
+	-- entities only take damage in pvp blocks, or if the puncher has access to
+	-- the block
+	for entityname, entitydef in pairs(minetest.registered_entities) do
+		if entityname == "__builtin:item" then
+			goto entity_continue
+		end
+
+		local old_on_punch = entitydef.on_punch
+
+		entitydef.on_punch = function(self, puncher, time_from_last_punch, tool_capabilities, dir, damage)
+			local block = towny.get_block_by_pos(self.object:get_pos())
+			if block and puncher and puncher:is_player() then
+				local res = towny.residents[puncher:get_player_name()]
+
+				if not block:has_access(res) then
+					if not block:has_flag(towny.BLOCK_PVP) then
+						core.chat_send_player(res.name, "You can't PVE here!")
+						return true
+					end
+				end
+			end
+
+			return old_on_punch(self, puncher, time_from_last_punch, tool_capabilities, dir, damage)
+		end
+
+		::entity_continue::
 	end
 end)
 
