@@ -449,6 +449,9 @@ minetest.register_on_mods_loaded(function()
 	local old_on_place = itemdef.on_place
 	local old_on_dig = itemdef.on_dig
 	local old_on_rightclick = itemdef.on_rightclick
+	local old_allow_metadata_inventory_move = itemdef.allow_metadata_inventory_move
+	local old_allow_metadata_inventory_put = itemdef.allow_metadata_inventory_put
+	local old_allow_metadata_inventory_take = itemdef.allow_metadata_inventory_take
 	local old_on_use = itemdef.on_use
 	-- this function seems to be rarely defined to do something
 	local old_on_secondary_use = itemdef.on_secondary_use
@@ -532,6 +535,52 @@ minetest.register_on_mods_loaded(function()
 		end
 		return old_on_rightclick(pos, node, clicker, itemstack, pointed_thing)
 	end
+	end
+
+	if old_allow_metadata_inventory_move then
+		override.allow_metadata_inventory_move = function(pos, from_list, from_index, to_list, to_index, count, player)
+			local node = core.get_node(pos)
+			local block = towny.get_block_by_pos(pos)
+			if block then
+				if is_violation(block, player, towny.PERM_TYPE_SWITCH) then
+					log_violation(player:get_player_name(),
+						node.name, pos, "switch")
+					return 0
+				end
+			end
+
+			return old_allow_metadata_inventory_move(pos, from_list, from_index, to_list, to_index, count, player)
+		end
+	end
+	if old_allow_metadata_inventory_put then
+		override.allow_metadata_inventory_put = function(pos, listname, index, stack, player)
+			local node = core.get_node(pos)
+			local block = towny.get_block_by_pos(pos)
+			if block then
+				if is_violation(block, player, towny.PERM_TYPE_SWITCH) then
+					log_violation(player:get_player_name(),
+						node.name, pos, "switch")
+					return 0
+				end
+			end
+
+			return old_allow_metadata_inventory_put(pos, listname, index, stack, player)
+		end
+	end
+	if old_allow_metadata_inventory_take then
+		override.allow_metadata_inventory_take = function(pos, listname, index, stack, player)
+			local node = core.get_node(pos)
+			local block = towny.get_block_by_pos(pos)
+			if block then
+				if is_violation(block, player, towny.PERM_TYPE_SWITCH) then
+					log_violation(player:get_player_name(),
+						node.name, pos, "switch")
+					return 0
+				end
+			end
+
+			return old_allow_metadata_inventory_take(pos, listname, index, stack, player)
+		end
 	end
 
 	if old_on_use then
