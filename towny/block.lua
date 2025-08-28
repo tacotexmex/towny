@@ -440,6 +440,11 @@ end
 
 minetest.register_on_mods_loaded(function()
 	for itemname, itemdef in pairs(minetest.registered_items) do
+	for gname, _ in pairs(itemdef.groups) do
+		if string.find(gname, "^food") then
+			goto item_continue
+		end
+	end
 
 	local old_on_place = itemdef.on_place
 	local old_on_dig = itemdef.on_dig
@@ -586,6 +591,8 @@ minetest.register_on_mods_loaded(function()
 	end
 
 	minetest.override_item(itemname, override)
+
+	::item_continue::
 	end
 
 	-- entities only take damage in pvp blocks, or if the puncher has access to
