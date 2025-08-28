@@ -297,10 +297,11 @@ function towny.block:set_owner(resident)
 	end
 end
 
--- has owner or mayor access
+-- has owner, mayor or admin access
 function towny.block:has_access(resident)
 	return (self.owner == resident or (self.town.members[resident.name]
-		and resident:has_any_flags(towny.RESIDENT_MAYOR + towny.RESIDENT_COMAYOR)))
+		and resident:has_any_flags(towny.RESIDENT_MAYOR + towny.RESIDENT_COMAYOR))
+		or core.check_player_privs(resident.name, "townyadmin"))
 end
 
 -- Test to see if a position is in a block, return block
