@@ -449,6 +449,7 @@ minetest.register_on_mods_loaded(function()
 	local old_on_place = itemdef.on_place
 	local old_on_dig = itemdef.on_dig
 	local old_on_rightclick = itemdef.on_rightclick
+	local old_on_punch = itemdef.on_punch
 	local old_allow_metadata_inventory_move = itemdef.allow_metadata_inventory_move
 	local old_allow_metadata_inventory_put = itemdef.allow_metadata_inventory_put
 	local old_allow_metadata_inventory_take = itemdef.allow_metadata_inventory_take
@@ -534,6 +535,24 @@ minetest.register_on_mods_loaded(function()
 		end
 		end
 		return old_on_rightclick(pos, node, clicker, itemstack, pointed_thing)
+	end
+	end
+
+	if old_on_punch then
+	override.on_punch = function(pos, node, puncher, pointed_thing)
+		-- pointed_thing can be nil according to api?
+		if pointed_thing ~= nil and pointed_thing.type == "node" then
+
+		local block = towny.get_block_by_pos(pos)
+		if block then
+			if is_violation(block, puncher, towny.PERM_TYPE_SWITCH) then
+				log_violation(puncher:get_player_name(),
+					node.name, pos, "switch")
+				return nil
+			end
+		end
+		end
+		return old_on_punch(pos, node, puncher, pointed_thing)
 	end
 	end
 
