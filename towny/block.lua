@@ -597,20 +597,22 @@ minetest.register_on_mods_loaded(function()
 
 		local old_on_punch = entitydef.on_punch
 
-		entitydef.on_punch = function(self, puncher, time_from_last_punch, tool_capabilities, dir, damage)
-			local block = towny.get_block_by_pos(self.object:get_pos())
-			if block and puncher and puncher:is_player() then
-				local res = towny.residents[puncher:get_player_name()]
+		if old_on_punch then
+			entitydef.on_punch = function(self, puncher, time_from_last_punch, tool_capabilities, dir, damage)
+				local block = towny.get_block_by_pos(self.object:get_pos())
+				if block and puncher and puncher:is_player() then
+					local res = towny.residents[puncher:get_player_name()]
 
-				if not block:has_access(res) then
-					if not block:has_flag(towny.BLOCK_PVP) then
-						core.chat_send_player(res.name, "You can't PVE here!")
-						return true
+					if not block:has_access(res) then
+						if not block:has_flag(towny.BLOCK_PVP) then
+							core.chat_send_player(res.name, "You can't PVE here!")
+							return true
+						end
 					end
 				end
-			end
 
-			return old_on_punch(self, puncher, time_from_last_punch, tool_capabilities, dir, damage)
+				return old_on_punch(self, puncher, time_from_last_punch, tool_capabilities, dir, damage)
+			end
 		end
 
 		::entity_continue::
