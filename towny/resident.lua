@@ -4,19 +4,19 @@
 towny.flag_inherit(towny.resident)
 
 -- resident class constructor
-function towny.resident.new(player)
+function towny.resident.new(name)
 
 	local resident = {}
 	setmetatable(resident, towny.resident)
 	towny.resident.__index = towny.resident
 
-	resident.name = player:get_player_name()
+	resident.name = name
 	resident.nickname = "" -- can be changed later by player
 	resident.flags = 0
 	resident.perms = towny.resident_default_perms
 
 	towny.residents[resident.name] = resident
-	
+
 	return resident
 end
 
@@ -82,9 +82,10 @@ function towny.resident:remove_perms(perms)
 end
 
 minetest.register_on_joinplayer(function(player)
-	local res = towny.residents[player:get_player_name()]
+	local name = player:get_player_name()
+	local res = towny.residents[name]
 	if not res then
-		res = towny.resident.new(player)
+		res = towny.resident.new(name)
 	end
 	res:add_flag(towny.RESIDENT_ONLINE)
 

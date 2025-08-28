@@ -342,7 +342,40 @@ function (player_name, params)
 
 	elseif pa[1] == "town" then
 		if pa[2] then
-			town = towny.get_town_by_name(pa[2])
+			if pa[2] == "new" then
+				if towny.get_block_by_pos(player_pos) then
+
+					return false, "There's already a town here!"
+				end
+
+				if is_invalid_input(pa[3]) then
+					return false, "Invalid name."
+				end
+
+				if towny.get_town_by_name(pa[3]) then
+					return false, table.concat({"There's already a town named '", pa[2], "'."})
+				end
+
+				if not towny.settings.vertical_towns then
+				local block = towny.exists_block_at_x_z(player_pos)
+				if block then
+					if resident.town ~= block.town then
+						return false, "There is already a town above or below here."
+					end
+				end
+				end
+
+				local res = towny.residents["townyadmin"]
+				if not res then
+					res = towny.resident.new("townyadmin")
+				end
+
+				towny.town.new(res, pa[3], player)
+
+				return true, "Town successfully founded."
+			end
+
+			local town = towny.get_town_by_name(pa[2])
 			if not town then
 				return false, table.concat({"There is no town named '", pa[2], "'."})
 			end
@@ -371,6 +404,35 @@ function (player_name, params)
 				player:set_look_vertical(town.look_vertical)
 				player:set_look_horizontal(town.look_horizontal)
 				return true
+
+			elseif pa[3] == "claim" then
+				local pos = player_pos:copy()
+
+				if pa[4] == "above" then
+					pos.y = pos.y + towny.settings.town_block_size
+				elseif pa[4] == "below" then
+					pos.y = pos.y - towny.settings.town_block_size
+				end
+
+				if towny.get_block_by_pos(pos) then
+
+					return false, "This area is already claimed!"
+				end
+
+				if not towny.settings.vertical_towns then
+				local block = towny.exists_block_at_x_z(pos)
+				if block then
+					if town ~= block.town then
+						return false, "There is already a town above or below here."
+					end
+				end
+				end
+
+				local block = towny.block.new(pos, town)
+
+				block:visualize(player_name)
+
+				return true, "Block claimed."
 
 			elseif pa[3] == "set" then
 				if pa[4] == "spawn" then
@@ -699,8 +761,7 @@ function (player_name, params)
 			end
 			end
 
-			local town = towny.town.new(player, pa[2])
-			town:visualize(player_name)
+			local town = towny.town.new(resident, pa[2])
 
 			minetest.chat_send_all(("%s has started a new town called '%s'!"):format(player_name,
 				town.name))

@@ -4,15 +4,17 @@
 towny.flag_inherit(towny.town)
 
 -- town class constructor
-function towny.town.new(player, town_name)
-	
+function towny.town.new(res, town_name, player)
+
+	if not player then
+		player = core.get_player_by_name(res.name)
+	end
 	local minetest_player_pos = player:get_pos()
 	local towny_player_pos = towny.get_player_pos(player)
-	local res = towny.residents[player:get_player_name()]
 
 	-- 16 is mapblock size, round down player_pos to nearest multiple of 16 and
 	-- -0.5 to align to mapblock boundary
-        
+
 	local town = {}
 	town.members = {}
 	town.trusted = {}
@@ -30,11 +32,11 @@ function towny.town.new(player, town_name)
 	local town_array = towny.town_array
 	town_array[#town_array + 1] = town
 	town.index = #town_array
-	
+
 	local block = towny.block.new(towny_player_pos, town)
 	block.flags = bit.bor(block.flags, towny.BLOCK_HOMEBLOCK)
 	town.homeblock = block
-	
+
 	-- teleport pos
 	town.pos = minetest_player_pos:copy()
 	town.look_vertical = player:get_look_vertical()
@@ -43,6 +45,8 @@ function towny.town.new(player, town_name)
 
 	town:add_resident(res)
 	res.flags = bit.bor(res.flags, towny.RESIDENT_MAYOR)
+
+	town:visualize(player:get_player_name())
 
 	return town
 end
