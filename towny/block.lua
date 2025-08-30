@@ -315,7 +315,7 @@ function towny.get_block_by_pos(pos)
 
 		for j = 1, #town do
 			block = town[j]
-			-- `- 0.5` and `+ 15.5` because we're checking the edge of the node
+			-- `- 0.5` because we're checking the edge of the node
 			if pos.x >= block.pos_min.x - 0.5 and
 				pos.x <= block.pos_min.x + bs - 0.5 and
 				pos.y >= block.pos_min.y - 0.5 and
@@ -325,6 +325,25 @@ function towny.get_block_by_pos(pos)
 
 				return block
 			end
+		end
+	end
+
+	return nil
+end
+
+function towny.get_townblock_by_pos(pos, town)
+	local block
+	for i = 1, #town do
+		block = town[i]
+		-- `- 0.5` because we're checking the edge of the node
+		if pos.x >= block.pos_min.x - 0.5 and
+			pos.x <= block.pos_min.x + bs - 0.5 and
+			pos.y >= block.pos_min.y - 0.5 and
+			pos.y <= block.pos_min.y + bs - 0.5 and
+			pos.z >= block.pos_min.z - 0.5 and
+			pos.z <= block.pos_min.z + bs - 0.5 then
+
+			return block
 		end
 	end
 
@@ -364,6 +383,39 @@ function towny.pos_borders_townblock(pos, town)
 	end
 
 	return nil
+end
+
+function towny.neighboring_townblocks_have_flag(town, block, flag, negative)
+	if not negative then
+		negative = false
+	end
+	function n(bool)
+		if negative then
+			return not bool
+		end
+		return bool
+	end
+
+	local p = block.pos_min
+	local bs = towny.settings.town_block_size
+	local vnew = vector.new
+	local getb = towny.get_townblock_by_pos
+	local b
+
+	b = getb(vnew(p.x + bs, p.y, p.z), town)
+	if b and n(b:has_flag(flag)) then return true end
+	b = getb(vnew(p.x - bs, p.y, p.z), town)
+	if b and n(b:has_flag(flag)) then return true end
+	b = getb(vnew(p.x, p.y + bs, p.z), town)
+	if b and n(b:has_flag(flag)) then return true end
+	b = getb(vnew(p.x, p.y - bs, p.z), town)
+	if b and n(b:has_flag(flag)) then return true end
+	b = getb(vnew(p.x, p.y, p.z + bs), town)
+	if b and n(b:has_flag(flag)) then return true end
+	b = getb(vnew(p.x, p.y, p.z - bs), town)
+	if b and n(b:has_flag(flag)) then return true end
+
+	return false
 end
 
 core.register_on_punchplayer(function(player, hitter, time_from_last_punch, tool_capabilities, dir, damage)

@@ -22,8 +22,9 @@ towny = {
 			'towny_autosave_interval')) or 30,
 		town_block_size = tonumber(minetest.settings:get('towny_town_block_size')) or 16,
 		tick = tonumber(minetest.settings:get('towny_tick')) or 0.5,
-		max_townblocks = tonumber(minetest.settings:get('towny_max_townblocks')) or 32,
+		max_townblocks = tonumber(minetest.settings:get('towny_max_townblocks')) or 64,
 		max_townblocks_high = tonumber(minetest.settings:get('towny_max_townblocks_high')) or 384,
+		max_outposts = tonumber(minetest.settings:get('towny_max_outposts')) or 1,
 	},
 
 	-- permission bit flags
@@ -219,6 +220,7 @@ towny.register_flag("block", "homeblock", true)
 towny.register_flag("block", "forsale", true)
 towny.register_flag("block", "explosions")
 towny.register_flag("block", "pvp")
+towny.register_flag("block", "outpost", true)
 
 towny.register_flag("town", "open")
 towny.register_flag("town", "explosions")

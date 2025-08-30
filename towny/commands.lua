@@ -245,6 +245,21 @@ local function create_town_info_str(town)
 		str[#str + 1] = towny.settings.max_townblocks
 	end
 	str[#str + 1] = "\n"
+	str[#str + 1] = "Outposts: "
+	local outpost_count = 0
+	for i = 1, #town do
+		if town[i]:has_flag(towny.BLOCK_OUTPOST) then
+			outpost_count = outpost_count + 1
+		end
+	end
+	str[#str + 1] = outpost_count
+	str[#str + 1] = "/"
+	if minetest.check_player_privs(mayor_name, "towny_blocks_no_limit") then
+		str[#str + 1] = "∞"
+	else
+		str[#str + 1] = towny.settings.max_outposts
+	end
+	str[#str + 1] = "\n"
 
 	return table.concat(str)
 end
@@ -381,6 +396,7 @@ function (player_name, params)
 			end
 
 			if pa[3] == "delete" then
+				-- TODO, fix crash
 				town:delete()
 				return true, "Town deleted."
 
@@ -413,6 +429,7 @@ function (player_name, params)
 				elseif pa[4] == "below" then
 					pos.y = pos.y - towny.settings.town_block_size
 				end
+				local is_outpost = pa[4] == "outpost"
 
 				if towny.get_block_by_pos(pos) then
 
@@ -428,7 +445,26 @@ function (player_name, params)
 				end
 				end
 
+
+				if not is_outpost and not towny.pos_borders_townblock(pos, town) then
+					return false, "You are too far away. Try '/townyadmin town <town> claim outpost'."
+				end
+
 				local block = towny.block.new(pos, town)
+
+				if is_outpost or towny.neighboring_townblocks_have_flag(town, block, towny.BLOCK_OUTPOST) then
+					-- if the outpost connects to the main town,
+					-- it is no longer an outpost
+					if towny.neighboring_townblocks_have_flag(town, block, towny.BLOCK_OUTPOST, true) then
+						-- TODO: better way to clear outpost flags
+						-- Maybe don't clear other disconnected outposts
+						for i = 1, #town do
+							town[i]:remove_flag(towny.BLOCK_OUTPOST)
+						end
+					else
+						block:add_flag(towny.BLOCK_OUTPOST)
+					end
+				end
 
 				block:visualize(player_name)
 
@@ -594,6 +630,8 @@ function (player_name, params)
 			return false, "You are not currently in a town."
 		end
 
+		local block = towny.get_townblock_by_pos(player_pos, town)
+
 		return true, create_town_info_str(town)
 
 	elseif pa[1] == "help" then
@@ -676,12 +714,42 @@ function (player_name, params)
 		end
 		end
 
+		local is_outpost = pa[2] == "outpost"
+
 		-- check if the new block would border the town
-		if not towny.pos_borders_townblock(pos, town) then
-			return false, "You are too far away from your town."
+		if not is_outpost and not towny.pos_borders_townblock(pos, town) then
+			return false, "You are too far away from your town. Try '/town claim outpost'."
+		end
+		if is_outpost and towny.pos_borders_townblock(pos, town) then
+			return false, "You don't need to make an outpost right next to your town!"
+		end
+
+		if is_outpost and not core.check_player_privs(player, "towny_blocks_no_limit") then
+			local outpost_count = 0
+			for i = 1, #town do
+				if town[i]:has_flag(towny.BLOCK_OUTPOST) then
+					outpost_count = outpost_count + 1
+				end
+				if outpost_count >= towny.settings.max_outposts then
+					return false, "You can't claim any more outposts."
+				end
+			end
 		end
 
 		local block = towny.block.new(pos, town)
+		if is_outpost or towny.neighboring_townblocks_have_flag(town, block, towny.BLOCK_OUTPOST) then
+			-- if the outpost connects to the main town,
+			-- it is no longer an outpost
+			if towny.neighboring_townblocks_have_flag(town, block, towny.BLOCK_OUTPOST, true) then
+				-- TODO: better way to clear outpost flags
+				-- Maybe don't clear other disconnected outposts
+				for i = 1, #town do
+					town[i]:remove_flag(towny.BLOCK_OUTPOST)
+				end
+			else
+				block:add_flag(towny.BLOCK_OUTPOST)
+			end
+		end
 
 		block:visualize(player_name)
 
