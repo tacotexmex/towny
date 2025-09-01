@@ -25,34 +25,34 @@ minetest.register_globalstep(function(dtime)
 
 		local block = towny.get_block_by_pos(pos)
 
-		local pvp = ""
-		local blockname = ""
-		local owner = ""
-		local forsale = ""
+		local str = {}
 
+		-- strings go in order:
+		-- pvp, block name, block owner, forsale, town name
 		if block then
 			if block:has_flag(towny.BLOCK_PVP) then
-				pvp = "[PVP]"
+				str[#str + 1] = "[PVP]"
 			end
 			if block.name ~= "" then
-				blockname = block.name
+				str[#str + 1] = block.name
 			else
-				blockname = "~"
+				str[#str + 1] = "~"
 			end
 			if block.owner then
-				owner = table.concat({"[", block.owner:get_display_name(), "]"})
+				str[#str + 1] = table.concat({"[", block.owner:get_display_name(), "]"})
 			else
-				owner = "~"
+				str[#str + 1] = "~"
 			end
 			if towny.has_flag(block.flags, towny.BLOCK_FORSALE) then
-				forsale = "[For Sale]"
+				str[#str + 1] = "[For Sale]"
 			end
+			str[#str + 1] = "(" .. block.town.name .. ")"
 		else
-			pvp = "[PVP]"
-			blockname = "Wilderness"
+			str[#str + 1] = "[PVP]"
+			str[#str + 1] = "(Wilderness)"
 		end
 
-		block_string = table.concat({pvp, blockname, owner, forsale}, " ")
+		block_string = table.concat(str, " ")
 
 		local hud = towny.hud[name]
 		if not hud then
