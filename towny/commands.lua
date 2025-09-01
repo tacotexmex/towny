@@ -396,7 +396,6 @@ function (player_name, params)
 			end
 
 			if pa[3] == "delete" then
-				-- TODO, fix crash
 				town:delete()
 				return true, "Town deleted."
 

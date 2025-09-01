@@ -44,9 +44,14 @@ function towny.block.new(pos, town)
 end
 
 -- block class destructor
-function towny.block:delete()
+function towny.block:delete(array_remove)
+	if array_remove == nil then
+		array_remove = true
+	end
 
-	towny.array_remove(self.town, self.index)
+	if array_remove then
+		towny.array_remove(self.town, self.index)
+	end
 	self:set_owner(nil)
 	self = nil
 end

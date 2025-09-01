@@ -73,7 +73,7 @@ function towny.town:delete()
 	end
 	local i
 	for i = 1, #self do
-		self[i]:delete()
+		self[i]:delete(false)
 	end
 	self = nil
 end
