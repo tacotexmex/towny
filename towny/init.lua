@@ -23,7 +23,7 @@ towny = {
 		town_block_size = tonumber(minetest.settings:get('towny_town_block_size')) or 16,
 		tick = tonumber(minetest.settings:get('towny_tick')) or 0.5,
 		max_townblocks = tonumber(minetest.settings:get('towny_max_townblocks')) or 64,
-		max_townblocks_high = tonumber(minetest.settings:get('towny_max_townblocks_high')) or 384,
+		max_townblocks_high = tonumber(minetest.settings:get('towny_max_townblocks_high')) or 1024,
 		max_outposts = tonumber(minetest.settings:get('towny_max_outposts')) or 1,
 	},
 

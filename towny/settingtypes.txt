@@ -30,7 +30,7 @@ towny_max_townblocks (Maximum townblocks per town) int 64 1
 
 # Maximum townblocks a town can have,
 # for mayors with the privilege `towny_blocks_high_limit`
-towny_max_townblocks_high (Maximum townblocks per town, high limit) int 384 1
+towny_max_townblocks_high (Maximum townblocks per town, high limit) int 1024 1
 
 # Maximum outposts a town can have. Outposts are claimblocks that don't have
 # to border the town. Players with the `towny_blocks_no_limit` priv can have
