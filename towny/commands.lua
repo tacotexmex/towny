@@ -372,12 +372,12 @@ function (player_name, params)
 				end
 
 				if not towny.settings.vertical_towns then
-				local block = towny.exists_block_at_x_z(player_pos)
-				if block then
-					if resident.town ~= block.town then
-						return false, "There is already a town above or below here."
+					local block = towny.exists_block_at_x_z(player_pos)
+					if block then
+						if resident.town ~= block.town then
+							return false, "There is already a town above or below here."
+						end
 					end
-				end
 				end
 
 				local res = towny.residents["townyadmin"]
@@ -437,14 +437,13 @@ function (player_name, params)
 				end
 
 				if not towny.settings.vertical_towns then
-				local block = towny.exists_block_at_x_z(pos)
-				if block then
-					if town ~= block.town then
-						return false, "There is already a town above or below here."
+					local block = towny.exists_block_at_x_z(pos)
+					if block then
+						if town ~= block.town then
+							return false, "There is already a town above or below here."
+						end
 					end
 				end
-				end
-
 
 				if not is_outpost and not towny.pos_borders_townblock(pos, town) then
 					return false, "You are too far away. Try '/townyadmin town <town> claim outpost'."
@@ -471,7 +470,17 @@ function (player_name, params)
 				return true, "Block claimed."
 
 			elseif pa[3] == "set" then
-				if pa[4] == "spawn" then
+				if pa[4] == "perm" then
+					local perm_pa = {}
+					-- start array at 'set' instead of 'town'
+					for i = 1, #pa - 2 do
+						perm_pa[i] = pa[i + 2]
+					end
+					if process_perms(perm_pa, town) then
+						return true
+					end
+
+				elseif pa[4] == "spawn" then
 					local pos = player:get_pos():copy()
 					local block = towny.get_block_by_pos(pos)
 					if not block or not has_flag(block.flags, towny.BLOCK_HOMEBLOCK) then
@@ -485,8 +494,8 @@ function (player_name, params)
 					town.look_vertical = player:get_look_vertical()
 					town.look_horizontal = player:get_look_horizontal()
 					return true, "Set spawn."
-				end
-				if pa[4] == "homeblock" then
+
+				elseif pa[4] == "homeblock" then
 
 					local pos = player:get_pos():copy()
 					local block = towny.get_block_by_pos(pos)
@@ -511,8 +520,58 @@ function (player_name, params)
 					town.look_horizontal = player:get_look_horizontal()
 					return true, "Set homeblock."
 				end
+
+			elseif pa[3] == "toggle" then
+				if pa[4] then
+					if pa[4] == "_order" then
+						return false
+					end
+					local flag = towny.registered_town_flags[pa[4]]
+					if flag then
+						local blockflag = towny.registered_block_flags[pa[4]]
+						if blockflag then
+							local i
+							for i = 1, #town do
+								town[i]:toggle_flag(blockflag)
+							end
+						end
+						town:toggle_flag(flag)
+						return true
+					end
+				end
 			end
 		end
+
+	elseif pa[1] == "plot" then
+		local block = towny.get_block_by_pos(player_pos)
+		if not block then
+			return false, "There is no block here."
+		end
+
+		if pa[2] == "toggle" then
+			if pa[3] then
+				if pa[3] == "_order" then
+					return false
+				end
+				local flag = towny.registered_block_flags[pa[3]]
+				if flag then
+					block:toggle_flag(flag)
+					return true
+				end
+			end
+		elseif pa[2] == "set" then
+			if pa[3] == "perm" then
+				local perm_pa = {}
+				-- start array at 'set' instead of 'plot'
+				for i = 1, #pa - 1 do
+					perm_pa[i] = pa[i + 1]
+				end
+				if process_perms(perm_pa, block) then
+					return true
+				end
+			end
+		end
+
 	elseif pa[1] == "resident" then
 		if pa[2] then
 			res = towny.residents[pa[2]]
@@ -589,7 +648,6 @@ local function get_perm_params_str()
 end
 
 local function get_registered_flags_params_str(registered_names)
-	print("here")
 	local str = {}
 	local name
 	local i
@@ -951,11 +1009,20 @@ function (player_name, params)
 		end
 
 	elseif pa[1] == "perm" then
-		town = resident.town
+		local town
+		if pa[2] then
+			town = towny.get_town_by_name(pa[2])
+			if not town then
+				return false, table.concat({"There is no town named '", pa[2], "'."})
+			end
+		else
+			town = resident.town
+		end
+
 		if not town then
 			return false, "You don't have a town!"
 		end
-		return true, "Town Permissions:\n" .. create_perms_str(town.perms)
+		return true, "Town Permissions for " .. town.name .. ":\n" .. create_perms_str(town.perms)
 
 	elseif pa[1] == "toggle" then
 		town = resident.town
