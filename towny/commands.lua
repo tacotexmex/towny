@@ -309,11 +309,59 @@ function towny.chat_send_town(town, message)
 	end
 end
 
+local function get_registered_names_params_str(registered_names)
+	local str = {}
+	local i
+	for i = 1, #registered_names do
+		str[#str + 1] = registered_names[i]
+	end
+
+	return table.concat(str, " | ")
+end
+
+local perm_params_str = nil
+local function get_perm_params_str()
+	if not perm_params_str then
+		local types_params_str = get_registered_names_params_str(towny.registered_types)
+		local groups_params_str = get_registered_names_params_str(towny.registered_groups)
+		perm_params_str = table.concat({"(on | off) | ((",
+				types_params_str,
+				" (on | off) | (",
+				groups_params_str,
+				" on | off)) | ((",
+				groups_params_str,
+				" (on | off) | (",
+				types_params_str,
+				" on | off))"})
+	end
+
+	return perm_params_str
+end
+
+local function get_registered_flags_params_str(registered_names)
+	local str = {}
+	local name
+	local i
+	for i = 1, #registered_names._order do
+		str[#str + 1] = registered_names._order[i]
+	end
+
+	return table.concat(str, " | ")
+end
+
 -- Commands
 
 minetest.register_chatcommand("townyadmin", {
-	params = "[delete | unclaim | (town <town name> delete | spawn | (rename <town name>) | (set spawn | homeblock)) | (resident <name> delete)]",
-	description = "Advanced settings for towny admins. (WIP)",
+	params = "[delete | unclaim | (town (new <town_name>) | (<town name> delete | spawn | (rename <town name>) | (claim above | below | outpost) (set (perm "
+	.. get_perm_params_str() ..
+	") | spawn | homeblock) | (toggle "
+	.. get_registered_flags_params_str(towny.registered_town_flags) ..
+	")) | (plot (set (perm "
+	.. get_perm_params_str() ..
+	")) | (toggle "
+	.. get_registered_flags_params_str(towny.registered_block_flags) ..
+	")) | (resident <name> delete)]",
+	description = "Advanced settings for towny admins.",
 	privs = {townyadmin = true},
 	func =
 
@@ -620,42 +668,6 @@ function (player_name, params)
 
 	return false
 end})
-
-local function get_registered_names_params_str(registered_names)
-	local str = {}
-	local i
-	for i = 1, #registered_names do
-		str[#str + 1] = registered_names[i]
-	end
-
-	return table.concat(str, " | ")
-end
-
-local function get_perm_params_str()
-	local types_params_str = get_registered_names_params_str(towny.registered_types)
-	local groups_params_str = get_registered_names_params_str(towny.registered_groups)
-
-	return table.concat({"(on | off) | ((",
-		types_params_str,
-		" (on | off) | (",
-		groups_params_str,
-		" on | off)) | ((",
-		groups_params_str,
-		" (on | off) | (",
-		types_params_str,
-		" on | off))"})
-end
-
-local function get_registered_flags_params_str(registered_names)
-	local str = {}
-	local name
-	local i
-	for i = 1, #registered_names._order do
-		str[#str + 1] = registered_names._order[i]
-	end
-
-	return table.concat(str, " | ")
-end
 
 minetest.register_chatcommand("town", {
 	params = table.concat({"[<town> | (show [<town>]) | here | spawn | list | (claim [above | below]) | (unclaim [above | below]) | perm | (new <town name>) | delete | (set (perm ",
