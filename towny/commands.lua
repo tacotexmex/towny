@@ -643,8 +643,8 @@ function (player_name, params)
 end})
 
 minetest.register_chatcommand("towny", {
-	params = "",
-	description = "View and manage your towny settings. (WIP)",
+	params = "[universe]",
+	description = "View towny statistics.",
 	privs = {towny = true},
 	func =
 
@@ -660,6 +660,46 @@ function (player_name, params)
 	if pa[1]:len() == 0 then
 		-- TODO: towny info
 		return true, "towny"
+
+	-- TODO: "map"
+	-- TODO: "v"
+
+	elseif pa[1] == "universe" then
+		local str = {}
+		local i = 0
+		local j = 0
+		local ta = towny.town_array
+		local block_count = 0
+		local plot_count = 0
+		local resident_count = 0
+
+		str[#str + 1] = "-- Towny Universe --\n\n"
+		str[#str + 1] = "Town count: "
+		str[#str + 1] = #ta
+		str[#str + 1] = "\n"
+		str[#str + 1] = "Block count: "
+		for i = 1, #ta do
+			local ba = ta[i]
+			for j = 1, #ba do
+				block_count = block_count + 1
+				if ba[j].owner then
+					plot_count = plot_count + 1
+				end
+			end
+		end
+		str[#str + 1] = block_count
+		str[#str + 1] = "\n"
+		str[#str + 1] = "Plot count: "
+		str[#str + 1] = plot_count
+		str[#str + 1] = "\n"
+		str[#str + 1] = "Resident count: "
+		for _, _ in pairs(towny.residents) do
+			resident_count = resident_count + 1
+		end
+		str[#str + 1] = resident_count
+		str[#str + 1] = "\n"
+
+		return true, table.concat(str)
 	end
 
 	return false
