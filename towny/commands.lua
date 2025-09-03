@@ -352,15 +352,11 @@ end
 -- Commands
 
 minetest.register_chatcommand("townyadmin", {
-	params = "[delete | unclaim | (town (new <town_name>) | (<town name> delete | spawn | (rename <town name>) | (claim above | below | outpost) (set (perm "
-	.. get_perm_params_str() ..
-	") | spawn | homeblock) | (toggle "
+	params = "[delete || unclaim || (town (new <town_name>) | (<town name> delete | spawn | (rename <town name>) | (claim above | below | outpost) (set (perm <perms>) | spawn | homeblock) | (toggle "
 	.. get_registered_flags_params_str(towny.registered_town_flags) ..
-	")) | (plot (set (perm "
-	.. get_perm_params_str() ..
-	")) | (toggle "
+	"))) || (plot (set (perm <perms>)) | (toggle "
 	.. get_registered_flags_params_str(towny.registered_block_flags) ..
-	")) | (resident <name> delete)]",
+	")) || (resident <name> delete)]",
 	description = "Advanced settings for towny admins.",
 	privs = {townyadmin = true},
 	func =
@@ -670,11 +666,9 @@ function (player_name, params)
 end})
 
 minetest.register_chatcommand("town", {
-	params = table.concat({"[<town> | (show [<town>]) | here | spawn | list | (claim [above | below]) | (unclaim [above | below]) | perm | (new <town name>) | delete | (set (perm ",
-		get_perm_params_str(),
-		") | (mayor <name>) | spawn | homeblock | (name <town name>)) | (toggle ",
+	params = table.concat({"[<town> || (show [<town>]) || here || spawn || list || (claim [above | below]) || (unclaim [above | below]) || perm || (new <town name>) || delete || (set (perm <perms>) | (mayor <name>) | spawn | homeblock | (name <town name>)) || (toggle ",
 		get_registered_flags_params_str(towny.registered_town_flags),
-		") | (invite <name> | sent | (revoke <name>)) | leave | (kick <name>) | (trust (add <name>) | (remove <name> | all))]"}),
+		") || (invite <name> | sent | (revoke <name>)) || leave || (kick <name>) || (trust (add <name>) | (remove <name> | all))]"}),
 	description = "Town commands. View other's towns, manage your town, or make your own town.",
 	privs = {towny = true},
 	func =
@@ -1501,8 +1495,7 @@ function (player_name, params)
 end})
 
 minetest.register_chatcommand("resident", {
-	params = "[(list [online]) | perm | (invite (accept <town name>) | (deny <town name>) | list) | (join <town name>) | (set (nickname [<name>]) | (perm "
-	.. get_perm_params_str() .. "))]",
+	params = "[(list [online]) || perm || (invite (accept <town name>) | (deny <town name>) | list) || (join <town name>) || (set (nickname [<name>]) | (perm <perms>))]",
 	description = "Resident commands.",
 	privs = {towny = true},
 	func =
@@ -1652,5 +1645,17 @@ function (player_name, params)
 
 
 	return false
+end})
+
+local perms_str = "This command doesn't do anything, see /help perms. Use this as a guide to set perms. Replace <perms> in other commands with this."
+
+minetest.register_chatcommand("perms", {
+	params = get_perm_params_str(),
+	description = perms_str,
+	privs = {towny = true},
+	func =
+
+function (player_name, params)
+	return true, perms_str
 end})
 
