@@ -198,6 +198,8 @@ function towny.register_flag(class, name, hidden)
 	towny[table.concat({class:upper(), "_", name:upper()})] = value
 end
 
+-- Order for groups and flags must be maintained for backwards compatibility
+
 add_group("trusted")
 add_group("resident")
 -- these do nothing right now
