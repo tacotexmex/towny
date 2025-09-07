@@ -221,10 +221,12 @@ towny.register_flag("block", "forsale", true)
 towny.register_flag("block", "explosions")
 towny.register_flag("block", "pvp")
 towny.register_flag("block", "outpost", true)
+towny.register_flag("block", "firespread")
 
 towny.register_flag("town", "open")
 towny.register_flag("town", "explosions")
 towny.register_flag("town", "pvp")
+towny.register_flag("town", "firespread")
 
 -- initialize groups and types
 local bit_flag = 1

@@ -750,5 +750,42 @@ minetest.register_on_mods_loaded(function()
 
 		::entity_continue::
 	end
+
+	local abms = core.registered_abms
+	for i = 1, #abms do
+		local abmdef = abms[i]
+		if abmdef.label == "Ignite flame" then
+			abmdef.action = function(pos)
+				local p = core.find_node_near(pos, 1, {"air"})
+				if not p then return end
+				local block = towny.get_block_by_pos(p)
+				if block and not block:has_flag(towny.BLOCK_FIRESPREAD) then
+					return
+				end
+
+				minetest.set_node(p, {name = "fire:basic_flame"})
+			end
+		end
+		if abmdef.label == "Remove flammable nodes" then
+			abmdef.action = function(pos)
+				local p = core.find_node_near(pos, 1, {"group:flammable"})
+				if not p then return end
+				local block = towny.get_block_by_pos(p)
+				if block and not block:has_flag(towny.BLOCK_FIRESPREAD) then
+					return
+				end
+
+				-- copied from mod `fire` init.lua
+				local flammable_node = minetest.get_node(p)
+				local def = minetest.registered_nodes[flammable_node.name]
+				if def.on_burn then
+					def.on_burn(p)
+				else
+					minetest.remove_node(p)
+					minetest.check_for_falling(p)
+				end
+			end
+		end
+	end
 end)
 
