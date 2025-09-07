@@ -81,7 +81,7 @@ function towny.resident:remove_perms(perms)
 	end
 end
 
-minetest.register_on_joinplayer(function(player)
+core.register_on_joinplayer(function(player)
 	local name = player:get_player_name()
 	local res = towny.residents[name]
 	if not res then
@@ -98,13 +98,13 @@ minetest.register_on_joinplayer(function(player)
 		end
 	end
 end)
-minetest.register_on_leaveplayer(function(player)
+core.register_on_leaveplayer(function(player)
 	local res = towny.residents[player:get_player_name()]
 	if res then
 		res:remove_flag(towny.RESIDENT_ONLINE)
 	end
 end)
-minetest.register_on_mods_loaded(function ()
+core.register_on_mods_loaded(function ()
 	for _, res in pairs(towny.residents) do
 		res:remove_flag(towny.RESIDENT_ONLINE)
 	end

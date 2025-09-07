@@ -66,7 +66,7 @@ function towny.block:visualize(player_name)
 
 	-- corners
 
-	minetest.add_particle({
+	core.add_particle({
 		pos = vector.add(
 			self.pos_min,
 			vector.new(1, 0, 0)
@@ -76,7 +76,7 @@ function towny.block:visualize(player_name)
 		texture = "towny_block_visual.png",
 		playername = player_name,
 	})
-	minetest.add_particle({
+	core.add_particle({
 		pos = vector.add(
 			self.pos_min,
 			vector.new(0, 0, 1)
@@ -86,7 +86,7 @@ function towny.block:visualize(player_name)
 		texture = "towny_block_visual.png",
 		playername = player_name,
 	})
-	minetest.add_particle({
+	core.add_particle({
 		pos = vector.add(
 			self.pos_min,
 			vector.new(1, bs_1, 0)
@@ -96,7 +96,7 @@ function towny.block:visualize(player_name)
 		texture = "towny_block_visual.png",
 		playername = player_name,
 	})
-	minetest.add_particle({
+	core.add_particle({
 		pos = vector.add(
 			self.pos_min,
 			vector.new(0, bs_1, 1)
@@ -107,7 +107,7 @@ function towny.block:visualize(player_name)
 		playername = player_name,
 	})
 
-	minetest.add_particle({
+	core.add_particle({
 		pos = vector.add(
 			self.pos_min,
 			vector.new(bs_1 - 1, 0, 0)
@@ -117,7 +117,7 @@ function towny.block:visualize(player_name)
 		texture = "towny_block_visual.png",
 		playername = player_name,
 	})
-	minetest.add_particle({
+	core.add_particle({
 		pos = vector.add(
 			self.pos_min,
 			vector.new(bs_1, 0, 1)
@@ -127,7 +127,7 @@ function towny.block:visualize(player_name)
 		texture = "towny_block_visual.png",
 		playername = player_name,
 	})
-	minetest.add_particle({
+	core.add_particle({
 		pos = vector.add(
 			self.pos_min,
 			vector.new(bs_1 - 1, bs_1, 0)
@@ -137,7 +137,7 @@ function towny.block:visualize(player_name)
 		texture = "towny_block_visual.png",
 		playername = player_name,
 	})
-	minetest.add_particle({
+	core.add_particle({
 		pos = vector.add(
 			self.pos_min,
 			vector.new(bs_1, bs_1, 1)
@@ -148,7 +148,7 @@ function towny.block:visualize(player_name)
 		playername = player_name,
 	})
 
-	minetest.add_particle({
+	core.add_particle({
 		pos = vector.add(
 			self.pos_min,
 			vector.new(1, 0, bs_1)
@@ -158,7 +158,7 @@ function towny.block:visualize(player_name)
 		texture = "towny_block_visual.png",
 		playername = player_name,
 	})
-	minetest.add_particle({
+	core.add_particle({
 		pos = vector.add(
 			self.pos_min,
 			vector.new(0, 0, bs_1 -1)
@@ -168,7 +168,7 @@ function towny.block:visualize(player_name)
 		texture = "towny_block_visual.png",
 		playername = player_name,
 	})
-	minetest.add_particle({
+	core.add_particle({
 		pos = vector.add(
 			self.pos_min,
 			vector.new(1, bs_1, bs_1)
@@ -178,7 +178,7 @@ function towny.block:visualize(player_name)
 		texture = "towny_block_visual.png",
 		playername = player_name,
 	})
-	minetest.add_particle({
+	core.add_particle({
 		pos = vector.add(
 			self.pos_min,
 			vector.new(0, bs_1, bs_1 - 1)
@@ -189,7 +189,7 @@ function towny.block:visualize(player_name)
 		playername = player_name,
 	})
 
-	minetest.add_particle({
+	core.add_particle({
 		pos = vector.add(
 			self.pos_min,
 			vector.new(bs_1 - 1, 0, bs_1)
@@ -199,7 +199,7 @@ function towny.block:visualize(player_name)
 		texture = "towny_block_visual.png",
 		playername = player_name,
 	})
-	minetest.add_particle({
+	core.add_particle({
 		pos = vector.add(
 			self.pos_min,
 			vector.new(bs_1, 0, bs_1 -1)
@@ -209,7 +209,7 @@ function towny.block:visualize(player_name)
 		texture = "towny_block_visual.png",
 		playername = player_name,
 	})
-	minetest.add_particle({
+	core.add_particle({
 		pos = vector.add(
 			self.pos_min,
 			vector.new(bs_1 - 1, bs_1, bs_1)
@@ -219,7 +219,7 @@ function towny.block:visualize(player_name)
 		texture = "towny_block_visual.png",
 		playername = player_name,
 	})
-	minetest.add_particle({
+	core.add_particle({
 		pos = vector.add(
 			self.pos_min,
 			vector.new(bs_1, bs_1, bs_1 - 1)
@@ -233,7 +233,7 @@ function towny.block:visualize(player_name)
 	-- sides
 
 	for i = 0, bs_1 do
-		minetest.add_particle({
+		core.add_particle({
 			pos = vector.add(
 				self.pos_min,
 				vector.new(0, i, 0)
@@ -243,7 +243,7 @@ function towny.block:visualize(player_name)
 			texture = "towny_block_visual.png",
 			playername = player_name,
 		})
-		minetest.add_particle({
+		core.add_particle({
 			pos = vector.add(
 				vector.new(self.pos_min.x + bs_1, self.pos_min.y, self.pos_min.z),
 				vector.new(0, i, 0)
@@ -253,7 +253,7 @@ function towny.block:visualize(player_name)
 			texture = "towny_block_visual.png",
 			playername = player_name,
 		})
-		minetest.add_particle({
+		core.add_particle({
 			pos = vector.add(
 				vector.new(self.pos_min.x + bs_1, self.pos_min.y, self.pos_min.z + bs_1),
 				vector.new(0, i, 0)
@@ -263,7 +263,7 @@ function towny.block:visualize(player_name)
 			texture = "towny_block_visual.png",
 			playername = player_name,
 		})
-		minetest.add_particle({
+		core.add_particle({
 			pos = vector.add(
 				vector.new(self.pos_min.x, self.pos_min.y, self.pos_min.z + bs_1),
 				vector.new(0, i, 0)
@@ -493,11 +493,11 @@ local function log_violation(name, node_name, pos, typename)
 	local log = make_log(name)
 	log("action", name .. " tried to " .. typename .. " " .. node_name
 		.. " without towny permission at position " .. pos:to_string())
-	minetest.chat_send_player(name, "You can't " .. typename .. " here!")
+	core.chat_send_player(name, "You can't " .. typename .. " here!")
 end
 
-minetest.register_on_mods_loaded(function()
-	for itemname, itemdef in pairs(minetest.registered_items) do
+core.register_on_mods_loaded(function()
+	for itemname, itemdef in pairs(core.registered_items) do
 	for gname, _ in pairs(itemdef.groups) do
 		if string.find(gname, "^food") then
 			goto item_continue
@@ -536,7 +536,7 @@ minetest.register_on_mods_loaded(function()
 	override.on_place = function(itemstack, placer, pointed_thing)
 
 		if pointed_thing.type == "node" then
-		local pos = minetest.get_pointed_thing_position(pointed_thing, true)
+		local pos = core.get_pointed_thing_position(pointed_thing, true)
 		local block = towny.get_block_by_pos(pos)
 		if block then
 			if is_violation(block, placer, place_type) then
@@ -663,7 +663,7 @@ minetest.register_on_mods_loaded(function()
 	if old_on_use then
 	override.on_use = function(itemstack, user, pointed_thing)
 		if pointed_thing.type == "node" then
-		local pos = minetest.get_pointed_thing_position(pointed_thing, false)
+		local pos = core.get_pointed_thing_position(pointed_thing, false)
 		local block = towny.get_block_by_pos(pos)
 		if block then
 			if is_violation(block, user, towny.PERM_TYPE_USE) then
@@ -679,7 +679,7 @@ minetest.register_on_mods_loaded(function()
 	if old_on_secondary_use then
 	override.on_secondary_use = function(itemstack, user, pointed_thing)
 		if pointed_thing.type == "node" then
-		local pos = minetest.get_pointed_thing_position(pointed_thing, false)
+		local pos = core.get_pointed_thing_position(pointed_thing, false)
 		local block = towny.get_block_by_pos(pos)
 		if block then
 			if is_violation(block, user, towny.PERM_TYPE_USE) then
@@ -716,14 +716,14 @@ minetest.register_on_mods_loaded(function()
 		end
 	end
 
-	minetest.override_item(itemname, override)
+	core.override_item(itemname, override)
 
 	::item_continue::
 	end
 
 	-- entities only take damage in pvp blocks, or if the puncher has access to
 	-- the block
-	for entityname, entitydef in pairs(minetest.registered_entities) do
+	for entityname, entitydef in pairs(core.registered_entities) do
 		if entityname == "__builtin:item" then
 			goto entity_continue
 		end
@@ -763,7 +763,7 @@ minetest.register_on_mods_loaded(function()
 					return
 				end
 
-				minetest.set_node(p, {name = "fire:basic_flame"})
+				core.set_node(p, {name = "fire:basic_flame"})
 			end
 		end
 		if abmdef.label == "Remove flammable nodes" then
@@ -776,13 +776,13 @@ minetest.register_on_mods_loaded(function()
 				end
 
 				-- copied from mod `fire` init.lua
-				local flammable_node = minetest.get_node(p)
-				local def = minetest.registered_nodes[flammable_node.name]
+				local flammable_node = core.get_node(p)
+				local def = core.registered_nodes[flammable_node.name]
 				if def.on_burn then
 					def.on_burn(p)
 				else
-					minetest.remove_node(p)
-					minetest.check_for_falling(p)
+					core.remove_node(p)
+					core.check_for_falling(p)
 				end
 			end
 		end

@@ -6,25 +6,25 @@
 
 -- `towny` namespace
 towny = {
-	modpath = minetest.get_modpath(minetest.get_current_modname()),
+	modpath = core.get_modpath(core.get_current_modname()),
 
 	-- settings
 
 	-- min distance in mapblocks from homeblock (16x16x16 nodes)
 	settings = {
-		town_distance = tonumber(minetest.settings:get('towny_distance')) or 8,
+		town_distance = tonumber(core.settings:get('towny_distance')) or 8,
 		-- must be invited to towns / nations
-		town_default_open = minetest.settings:get_bool('towny_town_default_open', false),
+		town_default_open = core.settings:get_bool('towny_town_default_open', false),
 		vertical_towns =
-			minetest.settings:get_bool('towny_vertical_towns', false),
+			core.settings:get_bool('towny_vertical_towns', false),
 		autosave_interval =
-			tonumber(minetest.settings:get(
+			tonumber(core.settings:get(
 			'towny_autosave_interval')) or 30,
-		town_block_size = tonumber(minetest.settings:get('towny_town_block_size')) or 16,
-		tick = tonumber(minetest.settings:get('towny_tick')) or 0.5,
-		max_townblocks = tonumber(minetest.settings:get('towny_max_townblocks')) or 64,
-		max_townblocks_high = tonumber(minetest.settings:get('towny_max_townblocks_high')) or 1024,
-		max_outposts = tonumber(minetest.settings:get('towny_max_outposts')) or 1,
+		town_block_size = tonumber(core.settings:get('towny_town_block_size')) or 16,
+		tick = tonumber(core.settings:get('towny_tick')) or 0.5,
+		max_townblocks = tonumber(core.settings:get('towny_max_townblocks')) or 64,
+		max_townblocks_high = tonumber(core.settings:get('towny_max_townblocks_high')) or 1024,
+		max_outposts = tonumber(core.settings:get('towny_max_outposts')) or 1,
 	},
 
 	-- permission bit flags
@@ -89,7 +89,7 @@ towny = {
 	resident = {
 		-- [1] [2] [3]... plot array, array of owned blocks
 		nickname = "", -- changeable name
-		name = "", -- minetest name ex. 'singleplayer'
+		name = "", -- luanti name ex. 'singleplayer'
 		town = nil, -- town, resident town
 		flags = 0, -- resident flags, ex: mayor
 		perms = 0, -- resident default perms when given a plot
@@ -100,7 +100,7 @@ towny = {
 	-- key = resident name, value = data
 	residents = {},
 
-	storage = minetest.get_mod_storage(),
+	storage = core.get_mod_storage(),
 
 	-- `true` if data is modified and should be saved to drive
 	dirty = false,
@@ -125,8 +125,8 @@ end
 
 -- use the players head, not their feet.
 function towny.get_player_pos(player)
-	local minetest_pos = player:get_pos()
-	local pos = minetest_pos:copy()
+	local luanti_pos = player:get_pos()
+	local pos = luanti_pos:copy()
         pos.y = pos.y + 1.5
         return pos
 end

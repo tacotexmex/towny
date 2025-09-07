@@ -4,23 +4,23 @@
 
 -- Privileges
 
-minetest.register_privilege("towny", {
+core.register_privilege("towny", {
 	description = "Has access to towny mod features.",
 })
 
-minetest.register_privilege("townyadmin", {
+core.register_privilege("townyadmin", {
 	description = "Can administrate other people's towns",
 	give_to_singleplayer = false,
 	give_to_admin = true,
 })
 
-minetest.register_privilege("towny_blocks_high_limit", {
+core.register_privilege("towny_blocks_high_limit", {
 	description = "Can have even bigger towns.",
 	give_to_singleplayer = true,
 	give_to_admin = false,
 })
 
-minetest.register_privilege("towny_blocks_no_limit", {
+core.register_privilege("towny_blocks_no_limit", {
 	description = "Can have unlimited sized towns.",
 	give_to_singleplayer = false,
 })
@@ -237,9 +237,9 @@ local function create_town_info_str(town)
 	str[#str + 1] = "Claimblocks: "
 	str[#str + 1] = #town
 	str[#str + 1] = "/"
-	if minetest.check_player_privs(mayor_name, "towny_blocks_no_limit") then
+	if core.check_player_privs(mayor_name, "towny_blocks_no_limit") then
 		str[#str + 1] = "∞"
-	elseif minetest.check_player_privs(mayor_name, "towny_blocks_high_limit") then
+	elseif core.check_player_privs(mayor_name, "towny_blocks_high_limit") then
 		str[#str + 1] = towny.settings.max_townblocks_high
 	else
 		str[#str + 1] = towny.settings.max_townblocks
@@ -254,7 +254,7 @@ local function create_town_info_str(town)
 	end
 	str[#str + 1] = outpost_count
 	str[#str + 1] = "/"
-	if minetest.check_player_privs(mayor_name, "towny_blocks_no_limit") then
+	if core.check_player_privs(mayor_name, "towny_blocks_no_limit") then
 		str[#str + 1] = "∞"
 	else
 		str[#str + 1] = towny.settings.max_outposts
@@ -305,7 +305,7 @@ end
 
 function towny.chat_send_town(town, message)
 	for name, _ in pairs(town.members) do
-		minetest.chat_send_player(name, message)
+		core.chat_send_player(name, message)
 	end
 end
 
@@ -351,7 +351,7 @@ end
 
 -- Commands
 
-minetest.register_chatcommand("townyadmin", {
+core.register_chatcommand("townyadmin", {
 	params = "[delete || unclaim || (town (new <town_name>) | (<town name> delete | spawn | (rename <town name>) | (claim above | below | outpost) (set (perm <perms>) | spawn | homeblock) | (toggle "
 	.. get_registered_flags_params_str(towny.registered_town_flags) ..
 	"))) || (plot (set (perm <perms>)) | (toggle "
@@ -365,7 +365,7 @@ function (player_name, params)
 
 	towny.dirty = true
 
-	local player = minetest.get_player_by_name(player_name)
+	local player = core.get_player_by_name(player_name)
 	if not player then return false, "Can't run command on behalf of offline player." end
 
 	local player_pos = towny.get_player_pos(player)
@@ -642,7 +642,7 @@ function (player_name, params)
 	return false
 end})
 
-minetest.register_chatcommand("towny", {
+core.register_chatcommand("towny", {
 	params = "[universe]",
 	description = "View towny statistics.",
 	privs = {towny = true},
@@ -652,7 +652,7 @@ function (player_name, params)
 
 	towny.dirty = true
 
-	local player = minetest.get_player_by_name(player_name)
+	local player = core.get_player_by_name(player_name)
 	if not player then return false, "Can't run command on behalf of offline player." end
 
 	local pa = get_param_array(params)
@@ -705,7 +705,7 @@ function (player_name, params)
 	return false
 end})
 
-minetest.register_chatcommand("town", {
+core.register_chatcommand("town", {
 	params = table.concat({"[<town> || (show [<town>]) || here || spawn || list || (claim [above | below]) || (unclaim [above | below]) || perm || (new <town name>) || delete || (set (perm <perms>) | (mayor <name>) | spawn | homeblock | (name <town name>)) || (toggle ",
 		get_registered_flags_params_str(towny.registered_town_flags),
 		") || (invite <name> | sent | (revoke <name>)) || leave || (kick <name>) || (trust (add <name>) | (remove <name> | all))]"}),
@@ -717,7 +717,7 @@ function (player_name, params)
 
 	towny.dirty = true
 
-	local player = minetest.get_player_by_name(player_name)
+	local player = core.get_player_by_name(player_name)
 	if not player then
 		return false, "Can't run command on behalf of offline player."
 	end
@@ -777,10 +777,10 @@ function (player_name, params)
 			return false, "Only mayors can claim blocks."
 		end
 
-		if not minetest.check_player_privs(player_name, "towny_blocks_no_limit") then
+		if not core.check_player_privs(player_name, "towny_blocks_no_limit") then
 			local at_limit = false
 
-			if minetest.check_player_privs(player_name, "towny_blocks_high_limit") then
+			if core.check_player_privs(player_name, "towny_blocks_high_limit") then
 				if #town >= towny.settings.max_townblocks_high then
 					at_limit = true
 				end
@@ -934,7 +934,7 @@ function (player_name, params)
 
 			local town = towny.town.new(resident, pa[2])
 
-			minetest.chat_send_all(("%s has started a new town called '%s'!"):format(player_name,
+			core.chat_send_all(("%s has started a new town called '%s'!"):format(player_name,
 				town.name))
 
 			return true, "Your town has successfully been founded!"
@@ -952,7 +952,7 @@ function (player_name, params)
 		end
 
 		if pa[2] == "yes" then
-			minetest.chat_send_all(("The town of %s has fallen!"):format(town.name))
+			core.chat_send_all(("The town of %s has fallen!"):format(town.name))
 			resident.town:delete()
 
 			return true, "You have successfully deleted your town."
@@ -1301,7 +1301,7 @@ function (player_name, params)
 	return false
 end})
 
-minetest.register_chatcommand("plot", {
+core.register_chatcommand("plot", {
 	description = "Manage your town blocks. Run /plot help for more information.",
 	privs = {towny = true},
 	func =
@@ -1310,7 +1310,7 @@ function (player_name, params)
 
 	towny.dirty = true
 
-	local player = minetest.get_player_by_name(player_name)
+	local player = core.get_player_by_name(player_name)
 	if not player then
 		return false, "Can't run command on behalf of offline player."
 	end
@@ -1534,7 +1534,7 @@ function (player_name, params)
 	return false
 end})
 
-minetest.register_chatcommand("resident", {
+core.register_chatcommand("resident", {
 	params = "[(list [online]) || perm || (invite (accept <town name>) | (deny <town name>) | list) || (join <town name>) || (set (nickname [<name>]) | (perm <perms>))]",
 	description = "Resident commands.",
 	privs = {towny = true},
@@ -1544,7 +1544,7 @@ function (player_name, params)
 
 	towny.dirty = true
 
-	local player = minetest.get_player_by_name(player_name)
+	local player = core.get_player_by_name(player_name)
 	if not player then
 		return false, "Can't run command on behalf of offline player."
 	end
@@ -1689,7 +1689,7 @@ end})
 
 local perms_str = "This command doesn't do anything, see /help perms. Use the parameters as a guide to set perms. Replace <perms> in other commands with the parameters."
 
-minetest.register_chatcommand("perms", {
+core.register_chatcommand("perms", {
 	params = get_perm_params_str(),
 	description = perms_str,
 	privs = {towny = true},

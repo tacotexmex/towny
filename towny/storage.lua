@@ -60,7 +60,7 @@ local TOWN_DATA = 2
 
 function towny.storage_save()
 	local data = {towny.residents, towny.town_array}
-	local data_str = minetest.serialize(data)
+	local data_str = core.serialize(data)
 	towny.storage:set_string("data", data_str)
 	towny.dirty = false
 end
@@ -69,7 +69,7 @@ end
 function towny.storage_load()
 	local serialized_data = towny.storage:to_table().fields.data
 	if serialized_data then
-		local data = minetest.deserialize(serialized_data)
+		local data = core.deserialize(serialized_data)
 		local residents = data[RESIDENT_DATA]
 		local town_array = data[TOWN_DATA]
 
@@ -104,16 +104,16 @@ function towny.delete_all_data()
 		towny.town_array[i] = nil
 	end
 
-	minetest.request_shutdown("All towny data was deleted by towny admin", false, 0)
+	core.request_shutdown("All towny data was deleted by towny admin", false, 0)
 end
 
-minetest.register_on_mods_loaded(function ()
+core.register_on_mods_loaded(function ()
 
 	print("[towny] Loading towny storage.")
 	towny.storage_load()
 end)
 
-minetest.register_on_shutdown(function ()
+core.register_on_shutdown(function ()
 
 	print("[towny] Saving towny memory to storage.")
 	towny.storage_save()
@@ -121,7 +121,7 @@ end)
 
 local clock = 0
 
-minetest.register_globalstep(function (dtime)
+core.register_globalstep(function (dtime)
 	clock = clock + dtime
 	if not towny.dirty then
 		return

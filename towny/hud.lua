@@ -3,11 +3,11 @@
 
 -- code originally from 'areas' mod by ShadowNinja
 -- This is inspired by the landrush mod by Bremaweb
-local S = minetest.get_translator("towny")
+local S = core.get_translator("towny")
 towny.hud = {}
 towny.hud.refresh = 0
 
-minetest.register_globalstep(function(dtime)
+core.register_globalstep(function(dtime)
 	towny.hud.refresh = towny.hud.refresh + dtime
 	if towny.hud.refresh > towny.settings["tick"] then
 		towny.hud.refresh = 0
@@ -15,7 +15,7 @@ minetest.register_globalstep(function(dtime)
 		return
 	end
 
-	for _, player in pairs(minetest.get_connected_players()) do
+	for _, player in pairs(core.get_connected_players()) do
 		local name = player:get_player_name()
 		local pos = vector.round(player:get_pos())
 		pos = vector.apply(pos, function(p)
@@ -59,7 +59,7 @@ minetest.register_globalstep(function(dtime)
 			hud = {}
 			towny.hud[name] = hud
 			hud.townyId = player:hud_add({
-				[minetest.features.hud_def_type_field and "type" or "hud_elem_type"] = "text", -- compatible with older versions
+				[core.features.hud_def_type_field and "type" or "hud_elem_type"] = "text", -- compatible with older versions
 				name = "towny",
 				number = 0xFFFFFF,
 				position = {x=0, y=1},
@@ -77,6 +77,6 @@ minetest.register_globalstep(function(dtime)
 	end
 end)
 
-minetest.register_on_leaveplayer(function(player)
+core.register_on_leaveplayer(function(player)
 	towny.hud[player:get_player_name()] = nil
 end)

@@ -17,7 +17,7 @@ local chat = towny.chat
 
 local function send_to_town(town, player_name, message)
 	for name, _ in pairs(town.members) do
-		minetest.chat_send_player(name,
+		core.chat_send_player(name,
 			table.concat({"[Town Chat] <", player_name, "> ", message}))
 	end
 end
@@ -40,7 +40,7 @@ local function chat_message_func(name, message)
 			town_str = table.concat({"[", res.town.name, "]"})
 		end
 
-		minetest.chat_send_all(
+		core.chat_send_all(
 			table.concat({town_str, " <", res:get_display_name(), "> ", message}))
 		return true
 
@@ -52,14 +52,14 @@ local function chat_message_func(name, message)
 	return false
 end
 
-minetest.register_on_chat_message(chat_message_func)
+core.register_on_chat_message(chat_message_func)
 
-minetest.register_on_joinplayer(function(player)
+core.register_on_joinplayer(function(player)
 	chat.channels[player:get_player_name()] = chat.CHANNEL_GLOBAL
 end)
 
 -- town channel
-minetest.register_chatcommand("tc", {
+core.register_chatcommand("tc", {
 	params = "[<message>]",
 	description = "Join the town chat channel, or use [<message>] to send a message to the channel.",
 	privs = {towny = true},
@@ -83,7 +83,7 @@ function (player_name, params)
 end})
 
 -- global channel
-minetest.register_chatcommand("g", {
+core.register_chatcommand("g", {
 	params = "[<message>]",
 	description = "Join the global channel, or use [<message>] to send a message to the channel.",
 	privs = {towny = true},

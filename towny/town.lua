@@ -9,7 +9,7 @@ function towny.town.new(res, town_name, player)
 	if not player then
 		player = core.get_player_by_name(res.name)
 	end
-	local minetest_player_pos = player:get_pos()
+	local luanti_player_pos = player:get_pos()
 	local towny_player_pos = towny.get_player_pos(player)
 
 	-- 16 is mapblock size, round down player_pos to nearest multiple of 16 and
@@ -38,7 +38,7 @@ function towny.town.new(res, town_name, player)
 	town.homeblock = block
 
 	-- teleport pos
-	town.pos = minetest_player_pos:copy()
+	town.pos = luanti_player_pos:copy()
 	town.look_vertical = player:get_look_vertical()
 	town.look_horizontal = player:get_look_horizontal()
 	town.name = town_name
