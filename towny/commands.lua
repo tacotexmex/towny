@@ -1687,7 +1687,7 @@ function (player_name, params)
 	return false
 end})
 
-local perms_str = "This command doesn't do anything, see /help perms. Use this as a guide to set perms. Replace <perms> in other commands with this."
+local perms_str = "This command doesn't do anything, see /help perms. Use the parameters as a guide to set perms. Replace <perms> in other commands with the parameters."
 
 minetest.register_chatcommand("perms", {
 	params = get_perm_params_str(),
