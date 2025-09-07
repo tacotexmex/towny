@@ -706,7 +706,9 @@ function (player_name, params)
 end})
 
 core.register_chatcommand("town", {
-	params = table.concat({"[<town> || (show [<town>]) || here || spawn || list || (claim [above | below]) || (unclaim [above | below]) || perm || (new <town name>) || delete || (set (perm <perms>) | (mayor <name>) | spawn | homeblock | (name <town name>)) || (toggle ",
+	params = table.concat({"[<town> || (show [<town>]) || here || spawn || list || (claim [above | below]) || (unclaim [above | below]) || perm || (new <town name>) || delete || (rank add | remove <name> ",
+		get_registered_flags_params_str(towny.registered_resident_flags),
+		") || (set (perm <perms>) | (mayor <name>) | spawn | homeblock | (name <town name>)) || (toggle ",
 		get_registered_flags_params_str(towny.registered_town_flags),
 		") || (invite <name> | sent | (revoke <name>)) || leave || (kick <name>) || (trust (add <name>) | (remove <name> | all))]"}),
 	description = "Town commands. View other's towns, manage your town, or make your own town.",
