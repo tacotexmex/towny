@@ -786,6 +786,17 @@ minetest.register_on_mods_loaded(function()
 				end
 			end
 		end
+		if abmdef.label and string.find(abmdef.label, " spawning") then
+			local old_action = abmdef.action
+			abmdef.action = function(pos)
+				local block = towny.get_block_by_pos(pos)
+				if block and not block:has_flag(towny.BLOCK_MOBSPAWNS) then
+					return
+				end
+
+				old_action(pos)
+			end
+		end
 	end
 end)
 
