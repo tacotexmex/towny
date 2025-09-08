@@ -1304,7 +1304,10 @@ function (player_name, params)
 end})
 
 core.register_chatcommand("plot", {
-	description = "Manage your town blocks. Run /plot help for more information.",
+	params = "[perm || show || (forsale | fs) || (notforsale | nfs) || claim || unclaim || evict || (trust (add <name>) | (remove <name> | all)) || (set (perm <perms>) | (owner [<name>]) | (name [<blockname>])) || (toggle "
+	..get_registered_flags_params_str(towny.registered_block_flags)..
+	")]",
+	description = "Manage your town blocks and plots.",
 	privs = {towny = true},
 	func =
 
