@@ -535,7 +535,7 @@ local townyfunc = function()
 
 	if old_on_place then
 	override.on_place = function(itemstack, placer, pointed_thing)
-
+		if placer then
 		if pointed_thing.type == "node" then
 		local pos = core.get_pointed_thing_position(pointed_thing, true)
 		local block = towny.get_block_by_pos(pos)
@@ -560,6 +560,7 @@ local townyfunc = function()
 			end
 		end
 		end
+		end
 
 		return old_on_place(itemstack, placer, pointed_thing)
 	end
@@ -567,6 +568,7 @@ local townyfunc = function()
 
 	if old_on_dig then
 	override.on_dig = function(pos, node, digger)
+		if digger then
 		local block = towny.get_block_by_pos(pos)
 		if block then
 			if is_violation(block, digger, towny.PERM_TYPE_DIG) then
@@ -575,12 +577,15 @@ local townyfunc = function()
 				return false
 			end
 		end
+		end
+
 		return old_on_dig(pos, node, digger)
 	end
 	end
 
 	if old_on_rightclick then
 	override.on_rightclick = function(pos, node, clicker, itemstack, pointed_thing)
+		if clicker then
 		-- pointed_thing can be nil according to api?
 		if pointed_thing ~= nil and pointed_thing.type == "node" then
 
@@ -593,12 +598,15 @@ local townyfunc = function()
 			end
 		end
 		end
+		end
+
 		return old_on_rightclick(pos, node, clicker, itemstack, pointed_thing)
 	end
 	end
 
 	if old_on_punch then
 	override.on_punch = function(pos, node, puncher, pointed_thing)
+		if puncher then
 		-- pointed_thing can be nil according to api?
 		if pointed_thing ~= nil and pointed_thing.type == "node" then
 
@@ -611,12 +619,15 @@ local townyfunc = function()
 			end
 		end
 		end
+		end
+
 		return old_on_punch(pos, node, puncher, pointed_thing)
 	end
 	end
 
 	if old_allow_metadata_inventory_move then
 		override.allow_metadata_inventory_move = function(pos, from_list, from_index, to_list, to_index, count, player)
+			if player then
 			local node = core.get_node(pos)
 			local block = towny.get_block_by_pos(pos)
 			if block then
@@ -625,6 +636,7 @@ local townyfunc = function()
 						node.name, pos, "switch")
 					return 0
 				end
+			end
 			end
 
 			return old_allow_metadata_inventory_move(pos, from_list, from_index, to_list, to_index, count, player)
@@ -632,6 +644,7 @@ local townyfunc = function()
 	end
 	if old_allow_metadata_inventory_put then
 		override.allow_metadata_inventory_put = function(pos, listname, index, stack, player)
+			if player then
 			local node = core.get_node(pos)
 			local block = towny.get_block_by_pos(pos)
 			if block then
@@ -641,12 +654,14 @@ local townyfunc = function()
 					return 0
 				end
 			end
+			end
 
 			return old_allow_metadata_inventory_put(pos, listname, index, stack, player)
 		end
 	end
 	if old_allow_metadata_inventory_take then
 		override.allow_metadata_inventory_take = function(pos, listname, index, stack, player)
+			if player then
 			local node = core.get_node(pos)
 			local block = towny.get_block_by_pos(pos)
 			if block then
@@ -655,6 +670,7 @@ local townyfunc = function()
 						node.name, pos, "switch")
 					return 0
 				end
+			end
 			end
 
 			return old_allow_metadata_inventory_take(pos, listname, index, stack, player)
@@ -663,6 +679,7 @@ local townyfunc = function()
 
 	if old_on_use then
 	override.on_use = function(itemstack, user, pointed_thing)
+		if user then
 		if pointed_thing.type == "node" then
 		local pos = core.get_pointed_thing_position(pointed_thing, false)
 		local block = towny.get_block_by_pos(pos)
@@ -674,11 +691,14 @@ local townyfunc = function()
 			end
 		end
 		end
+		end
+
 		return old_on_use(itemstack, user, pointed_thing)
 	end
 	end
 	if old_on_secondary_use then
 	override.on_secondary_use = function(itemstack, user, pointed_thing)
+		if user then
 		if pointed_thing.type == "node" then
 		local pos = core.get_pointed_thing_position(pointed_thing, false)
 		local block = towny.get_block_by_pos(pos)
@@ -690,6 +710,8 @@ local townyfunc = function()
 			end
 		end
 		end
+		end
+
 		return old_on_secondary_use(itemstack, user, pointed_thing)
 	end
 	end
