@@ -496,7 +496,8 @@ local function log_violation(name, node_name, pos, typename)
 	core.chat_send_player(name, "You can't " .. typename .. " here!")
 end
 
-core.register_on_mods_loaded(function()
+-- register_on_mods_loaded
+local townyfunc = function()
 	for itemname, itemdef in pairs(core.registered_items) do
 	for gname, _ in pairs(itemdef.groups) do
 		if string.find(gname, "^food") then
@@ -708,7 +709,7 @@ core.register_on_mods_loaded(function()
 			local block = towny.get_block_by_pos(pos)
 			if block then
 				if not block:has_flag(towny.BLOCK_EXPLOSIONS) then
-					return
+					return nil
 				end
 			end
 
@@ -798,5 +799,7 @@ core.register_on_mods_loaded(function()
 			end
 		end
 	end
-end)
+end
 
+-- load towny's func before tnt mod
+table.insert(core.registered_on_mods_loaded, 1, townyfunc)
