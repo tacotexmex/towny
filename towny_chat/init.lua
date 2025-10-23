@@ -9,16 +9,20 @@ towny.chat = {
 	-- 3
 	-- 4
 
+	channel_names = {
+		[0] = "[Global]", -- unused
+		[1] = "[Town Chat]",
+	},
+
 	-- key = resident name, value = channel value
-	channels = {}
+	channels = {},
 }
 
 local chat = towny.chat
 
-local function send_to_town(town, player_name, message)
+local function chat_send_town(town, message)
 	for name, _ in pairs(town.members) do
-		core.chat_send_player(name,
-			table.concat({"[Town Chat] <", player_name, "> ", message}))
+		core.chat_send_player(name, message)
 	end
 end
 
@@ -45,12 +49,15 @@ local function chat_message_func(name, message)
 		return true
 
 	elseif chat.channels[name] == chat.CHANNEL_TOWN then
-		send_to_town(res.town, name, message)
+		chat_send_town(res.town, chat.channel_names[chat.CHANNEL_TOWN] .. " <" .. res:get_display_name() .. "> " .. message)
 		return true
 	end
 
 	return false
 end
+
+chat.chat_message_func = chat_message_func
+chat.chat_send_town = chat_send_town
 
 core.register_on_chat_message(chat_message_func)
 
@@ -59,6 +66,7 @@ core.register_on_joinplayer(function(player)
 end)
 
 -- town channel
+-- channel messages are intentionally kept simple
 core.register_chatcommand("tc", {
 	params = "[<message>]",
 	description = "Join the town chat channel, or use [<message>] to send a message to the channel.",
@@ -74,7 +82,7 @@ function (player_name, params)
 	end
 
 	if params:len() > 0 then
-		send_to_town(town, player_name, params)
+		chat_send_town(town, chat.channel_names[chat.CHANNEL_TOWN] .. " <" .. res:get_display_name() .. "> " .. params)
 		return true
 	else
 		chat.channels[player_name] = chat.CHANNEL_TOWN
