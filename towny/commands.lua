@@ -1303,6 +1303,8 @@ function (player_name, params)
 	return false
 end})
 
+local no_block_str = "There is no block here."
+
 core.register_chatcommand("plot", {
 	params = "[perm || show || (forsale | fs) || (notforsale | nfs) || claim || unclaim || evict || (trust (add <name>) | (remove <name> | all)) || (set (perm <perms>) | (owner [<name>]) | (name [<blockname>])) || (toggle "
 	..get_registered_flags_params_str(towny.registered_block_flags)..
@@ -1324,12 +1326,11 @@ function (player_name, params)
 
 	local pa = get_param_array(params)
 	local resident = towny.residents[player_name]
+	local block = towny.get_block_by_pos(player_pos)
 
 	if pa[1]:len() == 0 then
-		local block = towny.get_block_by_pos(player_pos)
-		if not block then
-			return false, "There is no block here."
-		end
+		if not block then return false, no_block_str end
+
 		local str = {}
 		str[#str + 1] = "-- Block --\n\n"
 		str[#str + 1] = block.name
@@ -1352,10 +1353,7 @@ function (player_name, params)
 		return true, table.concat(str)
 
 	elseif pa[1] == "trust" then
-		local block = towny.get_block_by_pos(player_pos)
-		if not block then
-			return false, "There is no block here."
-		end
+		if not block then return false, no_block_str end
 		if not block:has_access(resident) then
 			return false, "You don't own this block or this town."
 		end
@@ -1391,10 +1389,7 @@ function (player_name, params)
 		end
 
 	elseif pa[1] == "set" then
-		local block = towny.get_block_by_pos(player_pos)
-		if not block then
-			return false, "There is no block here."
-		end
+		if not block then return false, no_block_str end
 
 		if not block:has_access(resident) then
 			return false, "You don't own this block or this town."
@@ -1437,10 +1432,7 @@ function (player_name, params)
 		end
 
 	elseif pa[1] == "toggle" then
-		local block = towny.get_block_by_pos(player_pos)
-		if not block then
-			return false, "There is no block here."
-		end
+		if not block then return false, no_block_str end
 
 		if not block:has_access(resident) then
 			return false, "You don't own this block or this town."
@@ -1458,23 +1450,17 @@ function (player_name, params)
 		end
 
 	elseif pa[1] == "perm" then
-		local block = towny.get_block_by_pos(player_pos)
-		if not block then
-			return false, "There is no block here."
-		end
+		if not block then return false, no_block_str end
 		return true, "Block Permissions:\n" .. create_perms_str(block.perms)
 
 	elseif pa[1] == "show" then
-		local block = towny.get_block_by_pos(player_pos)
-		if not block then
-			return false, "There is no block here."
-		end
+		if not block then return false, no_block_str end
 
 		block:visualize(player_name)
 		return true
 
 	elseif pa[1] == "forsale" or pa[1] == "fs" then
-		local block = towny.get_block_by_pos(player_pos)
+		if not block then return false, no_block_str end
 		if not block:has_access(resident) then
 			return false, "You don't own this block or this town."
 		end
@@ -1486,7 +1472,7 @@ function (player_name, params)
 		return true
 
 	elseif pa[1] == "notforsale" or pa[1] == "nfs" then
-		local block = towny.get_block_by_pos(player_pos)
+		if not block then return false, no_block_str end
 		if not block:has_access(resident) then
 			return false, "You don't own this block or this town."
 		end
@@ -1498,7 +1484,7 @@ function (player_name, params)
 		return true
 
 	elseif pa[1] == "claim" then
-		local block = towny.get_block_by_pos(player_pos)
+		if not block then return false, no_block_str end
 		if not has_flag(block.flags, towny.BLOCK_FORSALE) then
 			return false, "This plot is not for sale!"
 		end
@@ -1515,7 +1501,7 @@ function (player_name, params)
 		return true
 
 	elseif pa[1] == "unclaim" then
-		local block = towny.get_block_by_pos(player_pos)
+		if not block then return false, no_block_str end
 		if block.owner ~= resident then
 			return false, "You don't own this plot."
 		end
@@ -1523,7 +1509,7 @@ function (player_name, params)
 		return true
 
 	elseif pa[1] == "evict" then
-		local block = towny.get_block_by_pos(player_pos)
+		if not block then return false, no_block_str end
 
 		if not (block.town.members[player_name] and has_any_flags(resident.flags, towny.RESIDENT_MAYOR + towny.RESIDENT_COMAYOR)) then
 			return false, "You don't own this town."
