@@ -101,7 +101,14 @@ function (player_name, params)
 	if params:len() > 0 then
 		local old_channel = chat.channels[player_name]
 		chat.channels[player_name] = chat.CHANNEL_GLOBAL
-		chat_message_func(player_name, params)
+
+		local i
+		for i = 1, #core.registered_on_chat_messages do
+			if core.registered_on_chat_messages[i](player_name, params) then
+				break
+			end
+		end
+
 		chat.channels[player_name] = old_channel
 		return true
 	else
